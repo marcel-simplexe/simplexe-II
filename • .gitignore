@@ -1,0 +1,5 @@
+# la branche « archive » est ouverte ici par la tâche du journal ; elle ne se dépose jamais sur main
+/archive/
+# copies de sauvegarde laissées par outils/page/build_csp.py, et caches de Python
+*.bak
+__pycache__/
