@@ -1,0 +1,49 @@
+[
+ {
+  "edition": 0,
+  "date": "2026-12-10",
+  "periode": "le 10 décembre 2026, de 22:42 à 22:55~UTC (heures de fin d'essai)",
+  "sources": "3ccd032c3bb04137a179e8a3557af49ea1b19d3f57eec38e82020cf5a46a52e4",
+  "journal": "—",
+  "essais": 3,
+  "heures": 0,
+  "pdf": "simplexe-ii-III-journal-edition-000.pdf",
+  "sha256_pdf": "37263d47776c8ff47f34a672bc7ee7e0c343cfa7496c1e2e396881b2c4a420b7",
+  "corrections": [
+   {
+    "date": "2026-12-19",
+    "objet": "recomposée sans signature, ses faits inchangés",
+    "sha256_pdf_avant": "7c4ba1e6cd251147396b9592c3b11214347e56388a8dacdd5fe4fa069be7073f"
+   }
+  ]
+ },
+ {
+  "edition": 1,
+  "date": "2026-12-11",
+  "periode": "le 10 décembre 2026, de 22:42 à 22:55~UTC (heures de fin d'essai)",
+  "sources": "3ccd032c3bb04137a179e8a3557af49ea1b19d3f57eec38e82020cf5a46a52e4",
+  "journal": "1.0.0",
+  "essais": 3,
+  "heures": 0,
+  "pdf": "simplexe-ii-III-journal-edition-001.pdf",
+  "sha256_pdf": "22d0660c730b88312c5ec186cd4b4e101d553632ba322a99433d6f4f598e6296",
+  "corrections": [
+   {
+    "date": "2026-12-19",
+    "objet": "recomposée sans signature, ses faits inchangés",
+    "sha256_pdf_avant": "1dab54fb842cfa05660d567e9dbf5ddbf02fdffd1f36a58b401c7a017b531a23"
+   }
+  ]
+ },
+ {
+  "edition": 2,
+  "date": "2026-12-19",
+  "periode": "le 10 décembre 2026, de 22:42 à 22:55~UTC (heures de fin d'essai)",
+  "sources": "3ccd032c3bb04137a179e8a3557af49ea1b19d3f57eec38e82020cf5a46a52e4",
+  "journal": "1.1.0",
+  "essais": 3,
+  "heures": 0,
+  "pdf": "simplexe-ii-III-journal-edition-002.pdf",
+  "sha256_pdf": "42123336e68aed1eb1e1eb9a9ae192bee96271599a2dd3321a46e2afe64c06d1"
+ }
+]

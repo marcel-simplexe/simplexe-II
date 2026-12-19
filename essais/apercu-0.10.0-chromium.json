@@ -1,0 +1,102 @@
+{
+ "logiciel": "Simplexe II",
+ "fichier": "Simplexe-II-apercu_0.10.0.html",
+ "navigateur": "Chromium 158.0.8127.107",
+ "essais": [
+  {
+   "age_h": 240.001,
+   "T": 6000,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 0,
+   "suites": 2,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0026,
+   "nuit": "les morts qui reviennent",
+   "vitesse": 25,
+   "essai": "mise en place",
+   "duree_s": 4.19
+  },
+  {
+   "age_h": 240.01,
+   "T": 6000.2,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 0,
+   "suites": 3,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0014,
+   "nuit": "les morts qui reviennent",
+   "vitesse": 25,
+   "essai": "présent, 30 s",
+   "rythme": "présent (×25)"
+  },
+  {
+   "age_h": 240.093,
+   "T": 6002.3,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 15,
+   "suites": 5,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.005,
+   "nuit": "les flambettes",
+   "vitesse": 250,
+   "essai": "facteur 10 du présent, 30 s"
+  },
+  {
+   "age_h": 241.347,
+   "T": 6033.7,
+   "signe": 1,
+   "chiffres": 248,
+   "sauts": 415,
+   "suites": 26,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.1664,
+   "nuit": "les laveuses de nuit",
+   "vitesse": 2500,
+   "essai": "facteur 100 du présent, 45 s"
+  },
+  {
+   "age_h": 253.875,
+   "T": 6346.9,
+   "signe": -1,
+   "chiffres": 236,
+   "sauts": 1168,
+   "suites": 107,
+   "bascules": [
+    {
+     "chiffres": 248,
+     "facteur": 1000,
+     "age_h": 241.76
+    }
+   ],
+   "traversees": 0,
+   "rapport": 3.0956,
+   "nuit": "le meneu' de loups",
+   "vitesse": 25000,
+   "essai": "facteur 1000 du présent, 45 s"
+  },
+  {
+   "age_h": 240.045,
+   "T": 6001.1,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 0,
+   "suites": 1,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0,
+   "nuit": "les flambettes",
+   "vitesse": 25,
+   "essai": "retour au présent",
+   "duree_s": 4.12
+  }
+ ],
+ "erreurs": [],
+ "date_utc": "2026-12-10T22:55:37Z"
+}

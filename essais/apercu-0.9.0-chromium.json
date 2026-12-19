@@ -1,0 +1,108 @@
+{
+ "logiciel": "Simplexe II",
+ "fichier": "Simplexe-II-apercu_0.9.0.html",
+ "navigateur": "Chromium 158.0.8127.107",
+ "essais": [
+  {
+   "age_h": 240.001,
+   "T": 19200.1,
+   "signe": 1,
+   "chiffres": 219,
+   "sauts": 0,
+   "suites": 2,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0074,
+   "nuit": "le meneu' de loups",
+   "vitesse": 80,
+   "essai": "mise en place",
+   "duree_s": 5.09
+  },
+  {
+   "age_h": 240.01,
+   "T": 19200.8,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 5,
+   "suites": 9,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0063,
+   "nuit": "le meneu' de loups",
+   "vitesse": 80,
+   "essai": "présent, 30 s",
+   "rythme": "présent (×80)"
+  },
+  {
+   "age_h": 240.093,
+   "T": 19207.5,
+   "signe": 1,
+   "chiffres": 247,
+   "sauts": 62,
+   "suites": 42,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0682,
+   "nuit": "le meneu' de loups",
+   "vitesse": 800,
+   "essai": "facteur 10, 30 s"
+  },
+  {
+   "age_h": 241.345,
+   "T": 19307.6,
+   "signe": -1,
+   "chiffres": 246,
+   "sauts": 783,
+   "suites": 206,
+   "bascules": [
+    {
+     "chiffres": 247,
+     "facteur": 100,
+     "age_h": 240.18
+    }
+   ],
+   "traversees": 0,
+   "rapport": 0.9061,
+   "nuit": "les laveuses de nuit",
+   "vitesse": 8000,
+   "essai": "facteur 100, 45 s"
+  },
+  {
+   "age_h": 253.878,
+   "T": 20310.2,
+   "signe": -1,
+   "chiffres": 233,
+   "sauts": 1758,
+   "suites": 361,
+   "bascules": [
+    {
+     "chiffres": 247,
+     "facteur": 100,
+     "age_h": 240.18
+    }
+   ],
+   "traversees": 0,
+   "rapport": 7.7165,
+   "nuit": "le meneu' de loups",
+   "vitesse": 80000,
+   "essai": "facteur 1000, 45 s"
+  },
+  {
+   "age_h": 240.045,
+   "T": 19203.6,
+   "signe": 1,
+   "chiffres": 219,
+   "sauts": 0,
+   "suites": 2,
+   "bascules": [],
+   "traversees": 0,
+   "rapport": 0.0264,
+   "nuit": "les morts qui reviennent",
+   "vitesse": 80,
+   "essai": "retour au présent",
+   "duree_s": 5.05
+  }
+ ],
+ "erreurs": [],
+ "date_utc": "2026-12-10T22:46:50Z"
+}

@@ -1,0 +1,296 @@
+\documentclass{simplexe-piece}
+\oeuvre{Simplexe II}{}
+\piece{II}{Caractéristiques techniques}
+\depotpreuves{https://github.com/marcel-simplexe/simplexe-ii/blob/main/}
+\usepackage{graphicx}
+\graphicspath{{schemas/}}
+\newcommand{\schema}[2]{\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{#1}\par\smallskip{\footnotesize\itshape #2\par}\end{figure}}
+\begin{document}
+\pagedetitre
+
+\section{Vue d'ensemble}
+
+Simplexe II fait monter un flot d'entiers de nombre premier en nombre premier. Chaque premier devient une note de vielle et se pose dans un triangle tracé au procédé simplexe. Le flot saute à chaque modification de Wikipédia en français~; entre deux modifications, il suit les premiers consécutifs. L'horloge du logiciel avance de 25~heures par heure réelle, et la taille des nombres d'un chiffre par heure réelle. Quand la machine qui le calcule y consacre durablement plus que sa part, le flot passe dans les négatifs et remonte vers zéro, puis repart.
+
+Le logiciel a deux lieux. Sur GitHub, une tâche horaire collecte les données, fait tourner le flot et en mesure le coût~: c'est là que s'écrit l'histoire du logiciel, unique et commune. Dans le navigateur de chaque visiteur, la page restitue cette histoire à l'instant présent, avec quarante-huit heures de retard sur ses données, sans en calculer aucune part. Le départ est fixé au 21~décembre 2026 à midi, heure de Paris.
+
+\begin{longtable}{L{4.4cm}L{8.7cm}}
+\toprule
+Chemin & Rôle \\
+\midrule\endhead
+\fichier{index.html} & La page, un seul fichier HTML, sans dépendance~; elle ne lit que les fichiers du dépôt. \\
+\fichier{donnees/} & Le ciel et Wikipédia, un fichier par heure UTC, huit jours gardés, et leur index. \\
+\fichier{flot/} & Les notes de chaque heure jouée (huit jours gardés), l'index, l'histoire et l'état du moteur. \\
+\fichier{justificatifs/} & Le justificatif de chaque bascule, par heure jouée, huit jours gardés~; la page ne le lit pas. \\
+branche \fichier{archive} & Une ligne par heure jouée achevée, par jour, avec les justificatifs des bascules. \\
+\fichier{outils/collecter.py} & La collecte horaire, celle de Simplexe~I. \\
+\fichier{outils/moteur.py} & Le flot calculé sur GitHub~: montée, mesure, rétroaction, bascules. \\
+\fichier{outils/premiers.py} & La recherche du premier suivant. \\
+\fichier{outils/enregistrer.py} & L'archive des heures jouées. \\
+\fichier{outils/mesurer.py} & Essai du seuil~: coût de chaque entier franchi et taille de bascule estimée. \\
+\fichier{outils/fabriquer-brume.py} & Brume des mille tirages, refaite à partir des mille épreuves. \\
+\fichier{brume/brume-mille-tirages.jpg} & La brume, telle que la page l'embarque. \\
+\fichier{outils/journal.py} & Rédaction des éditions de la pièce III, mise à jour de la note, paquet des pièces. \\
+\fichier{pieces/sources/schemas/schemas.py} & Les trois schémas de cette pièce (SVG, et PDF pour la composition). \\
+\fichier{outils/page/} & \fichier{build_csp.py}, qui recalcule les empreintes de la politique de sécurité de la page et sa version, et \fichier{verif_regles.py}, qui contrôle ses règles de sécurité~; la page ne les utilise pas. \\
+\fichier{.github/workflows/} & \fichier{heure.yml} (chaque heure), \fichier{journal.yml} (chaque nuit), \fichier{essai-seuil.yml} (à la main). \\
+\fichier{.claude/settings.json} & Réglage de Claude Code pour le dépôt~: aucun lien de session dans les commits ni les demandes de fusion. \\
+\fichier{CLAUDE.md} & Consignes données aux sessions de Claude Code qui modifieraient le dépôt~: règles à ne pas changer sans demande du créateur de logiciels, travail par demande de fusion, aucune réécriture de l'historique, confidentialité, versions, recalcul des empreintes de la page, essais sur copie. \\
+\fichier{apercu/} & L'aperçu de conception 0.17.0, à ciel simulé, gardé à part. \\
+\fichier{essais/} & Trois essais de l'aperçu dans Chromium, en JSON. \\
+\fichier{pieces/} & Pièces écrites, leurs sources, le paquet \fichier{simplexe-ii-pieces-ecrites.zip} et, dans \fichier{pieces/editions/}, les éditions de la pièce III et leur registre. \\
+\bottomrule
+\end{longtable}
+
+\section{Les données externes}
+
+Simplexe II lit deux données externes, publiques et sans clé, les mêmes que Simplexe~I et par la même collecte~: le vent solaire mesuré au point de Lagrange L1 par la NOAA (Space Weather Prediction Center), avec sa vitesse et la composante Bz du champ magnétique, l'indice Kp, et les modifications d'articles de la Wikipédia en français. Seule la collecte appelle ces services~; la page ne lit que le dépôt.
+
+Chaque heure, la collecte écrit le fichier de l'heure UTC achevée~: les mesures de vent datées de leur arrivée sur Terre, le Kp minute par minute (ou l'indice trihoraire quand la mesure minute n'est plus servie), chaque modification (instant, numéro, titre, variation de taille, robot, création) et l'article le plus modifié. Elle rattrape jusqu'à 72~heures manquées et retire de la page les fichiers de plus de huit jours. L'heure jouée $P$ lit les données de $P - 48$~h~; si elles manquent, la même heure du jour le plus récent présent, la règle de Simplexe~I (figure~1). Cette marge de deux jours absorbe les retards des tâches de GitHub.
+
+Les données interviennent de deux façons. En fonctionnement courant, le vent règle la dislocation des chambres, donc la torsion, et le temps d'écoute de chaque entier franchi, donc la durée des notes~; Bz fixe le mode de la vielle, Kp son chien~; chaque modification de Wikipédia fait sauter le flot (figure~2). Dans la bascule, qui est l'effondrement de Simplexe II, le vent fixe le seuil par le temps d'écoute, et la machine de GitHub déclenche, par son propre temps de calcul~; les sauts relancent des recherches sans changer le rapport du calcul à l'écoute (figure~3).
+
+\schema{schema-1-trajet}{Figure 1 — Le trajet des données~: des services publics à la page, par la collecte, le moteur et le dépôt, avec quarante-huit heures de retard.}
+
+\schema{schema-2-courant}{Figure 2 — Fonctionnement courant~: ce que chaque donnée externe règle dans l'image et dans le son, et ce qui n'en dépend pas.}
+
+\schema{schema-3-bascule}{Figure 3 — La bascule~: le vent fixe le temps d'écoute, la machine de GitHub le temps de calcul~; quand le calcul dépasse le tiers de l'écoute, le flot passe dans les négatifs.}
+
+\section{Le procédé simplexe}
+
+L'image de Simplexe II est faite par le procédé simplexe~: une forme simple est réduite en triangles, puis laissée se défaire jusqu'à ce que la géométrie ne soit plus qu'un souvenir dans une nuit du Berry. Le procédé n'a pas été conçu d'avance. Il s'est formé entre le 29~novembre et le 2~décembre 2026, dans une conversation où le créateur de logiciels reprenait, étape après étape, une seule image. Les mots entre guillemets sont les siens, tels qu'ils ont été conservés.
+
+\subsection{Simplifier jusqu'à vider}
+Au départ, une image centrée sur le simplexe, qui interroge «~l'idée de simplification de l'espace~»~: le simplexe est la figure la plus pauvre qui tienne encore un espace, dans le plan le triangle. Ce premier triangle était tracé net. Le créateur a demandé une géométrie moins nette, puis a formulé l'idée qui oriente tout le reste~: «~fractaliser la simplicité~». La figure qui y répond est le triangle de Sierpiński~: on partage un triangle en quatre, on vide celui du centre et l'on recommence dans les trois qui restent. À la limite, il ne reste qu'un contour infini autour d'une surface nulle~; à force de se simplifier, l'espace se vide. Le grain de la photographie argentique, a-t-il décidé, viendrait de la fractale elle-même, et non d'un bruit ajouté~: l'image et sa matière sont faites de la même figure.
+
+\subsection{Le point de fuite qui commande}
+Une perspective fuit vers un point, à l'intérieur du triangle. Le créateur a voulu ce point décentré, et que la formation de la fractale en découle~: le point de fuite ne regarde plus la figure, il la règle. Chaque côté est coupé là où passent les droites menées des sommets vers lui, et les divisions s'étirent de son côté. Puis il a voulu que les points de fuite se répètent à l'infini, chaque petit triangle ayant le sien à la même place relative. Enfin, il a fait retirer les sommets noirs qui marquaient encore les angles~: «~le triangle principal devient un décor~». La forme donnée n'est plus le sujet de l'image~; elle est le lieu où le procédé se joue.
+
+\subsection{La nuit et les feux follets}
+Le fond beige a été refusé au profit d'un ton des \emph{Légendes rustiques} de George Sand. Le créateur a ensuite demandé une image «~plus énigmatique, moins algorithmique~»~: la règle reste dessous, mais ne doit jamais se montrer comme règle. La figure a été tournée (−20°, après un essai à −30°)~; ses triangles intérieurs ont reçu des rotations aléatoires, qui les font déborder et se mêler aux flambettes, les feux follets du Berry~; ses bords se sont effacés dans ces mêmes lueurs. Les flambettes, devenues des triangles de Sierpiński, ont perdu leur pesanteur et partent dans tous les sens~: c'est «~la perte de la gravité~». Une brume elle aussi fractale, dense, «~torturée et géométrique à la fois~», fortement tordue, s'est épaissie autour d'elles.
+
+\subsection{De l'image au procédé}
+Le travail s'est achevé quand le créateur a demandé de pouvoir appliquer la même transformation à toute forme géométrique, puis «~un procédé génératif aléatoire de mise en chromation issu des légendes rustiques, compatible avec la tension du Berry~». À partir de là, le procédé ne donne plus une image~: chaque image est un tirage. Le hasard y est réglé~: une même graine refait la même image, que personne n'a pourtant voulue telle quelle. Un dernier choix a libéré la lumière~: l'aura ne vient plus du coin supérieur gauche, ou plus du tout~; son origine et sa course sont tirées au sort. Comme le veut le Cadastre, aucun tirage ne remplace le précédent~: chacun demeure, avec sa forme, sa nuit et sa graine.
+
+\subsection{Dans Simplexe II}
+La forme traitée est le triangle de Sierpiński lui-même, lu comme une carte des distances 3-adiques~: treize niveaux de chambres, coupées selon le point de fuite placé aux poids (0,23~; 0,515~; 0,255), inversés dans les négatifs. Chaque entier franchi par le flot y trouve sa place par ses derniers chiffres en base~3. Les chambres tournent d'au plus 16° au premier niveau et 24° aux suivants, angles multipliés par la dislocation que règlent la taille des nombres et le vent. La nuit est tirée parmi sept par un générateur mulberry32 amorcé par la graine de l'heure multipliée par 31, sous la même tension du Berry. L'image compte des contours de craie interrompus, des flambettes sans pesanteur, des éclats de brume pour les multiples de 3, un grain fractal, un voile, une torsion en spirale reliée à la spirale des premiers, la gravitation d'un solide de Platon et la brume des mille épreuves du procédé. Le détail est donné dans la section «~Le tableau~».
+
+\section{Le moteur}
+
+\subsection{L'heure jouée}
+
+Le moteur (\fichier{outils/moteur.py}) tourne après la collecte, dans la même tâche horaire. Il reprend après la dernière heure jouée de son état et calcule, une à une, les heures jouées dont les données sont présentes, jusqu'à la dernière heure de données plus 48~heures~: il calcule ainsi environ 47~heures à l'avance. Il lit l'origine dans \fichier{index.html}. Le temps du moteur est compté en secondes réelles depuis l'origine~; une heure du logiciel vaut 144~secondes réelles (horloge 25).
+
+\subsection{Le flot}
+
+Côté positif, la taille des nombres vaut $10^e$, avec $e = 6 + h$, où $h$ est le nombre d'heures réelles écoulées depuis le dernier départ. Côté négatif, $e$ décroît d'un chiffre par heure réelle depuis la taille atteinte à la bascule~; quand il atteint 6, le flot repart côté positif (retour par zéro) par un saut. Chaque modification de Wikipédia arrivée depuis le calcul précédent fait sauter le flot~: il repart d'un nombre de la taille du moment, compris entre $10^e$ et $2 \times 10^e$, tiré par un générateur amorcé par les seize premiers chiffres hexadécimaux du SHA-256 de «~simplexe-ii|~» suivi du numéro de la modification~; sinon, il repart du dernier premier. La fonction \param{monter} de \fichier{outils/premiers.py} avance alors d'entier en entier jusqu'au premier suivant, et rend le premier, la distance $d$ et le temps réel de la recherche $c$.
+
+\subsection{La rétroaction}
+
+Le temps d'écoute d'un entier franchi vaut $0{,}02 + 0{,}18 \times (780 - v)/500$ seconde du logiciel, le vent $v$ étant borné entre 280 et 780~km/s~: le dernier vent mesuré à l'instant, sinon le précédent, sinon 400. Une note dure $d$ fois ce temps, divisé par 25, en secondes réelles. Elle commence quand la précédente finit, ou plus tard~: au plus tôt à l'instant du calcul plus $c/q$, où $q$ est la part de la machine consacrée au flot (\param{PART_MACHINE}, un tiers). Sur les 24 dernières notes, côté positif, quand le calcul cumulé dépasse $q$ fois l'écoute cumulée, le flot bascule~: la taille atteinte est retenue, le signe devient négatif, la fenêtre est vidée et le départ suivant est un saut. Aucune bascule n'a lieu côté négatif. Le rapport du calcul cumulé à $q$ fois l'écoute cumulée est écrit avec chaque note~; il vaut plus de 1 à la bascule.
+
+Seul le temps de recherche des premiers est mesuré~: ni l'intervalle entre deux lancements de la tâche, ni l'écriture des fichiers, ni le calcul de l'angle n'entrent dans la rétroaction. La fenêtre des 24 notes, la note en suspens à la fin d'une heure et le dernier premier passent d'un lancement à l'autre dans l'état du moteur. Au-delà de 1\,500~secondes de calcul réel pour une heure jouée (\param{BUDGET_HEURE_S}), le calcul de l'heure s'arrête et la dernière note tient jusqu'à la fin de l'heure.
+
+\subsection{Le justificatif des bascules}
+
+À chaque bascule, avant que la fenêtre soit vidée et hors du temps mesuré, le moteur saisit de quoi vérifier sa décision après coup, sans la machine qui l'a prise~: les 24 couples (temps de calcul, temps d'écoute) de la fenêtre, en secondes réelles, dans l'ordre et sans arrondi, leurs deux sommes, la part de la machine, le seuil (part fois la somme des écoutes), le rapport, la taille de la fenêtre et la taille requise, la règle appliquée, l'instant, la taille du nombre, son angle et ses premiers et derniers chiffres, les versions du moteur et de \fichier{premiers.py}, de Python, de gmpy2 et de GMP, l'architecture, le système et sa version, le modèle du processeur quand le système le donne, le nombre de processeurs accessibles et celui de la machine, et, sous GitHub Actions, le dépôt, le commit exécuté, la tâche, le numéro du lancement, sa tentative et son déclencheur. Le temps de calcul est mesuré par \param{time.perf_counter} autour de la recherche du premier~; le temps d'écoute est celui de la note divisé par 25. Une valeur indisponible vaut \texttt{null} et n'arrête jamais le moteur. Aucune variable d'environnement n'est recopiée en entier~; rien de personnel ni de secret n'est retenu. Plusieurs bascules d'une même heure ont chacune leur justificatif. Le temps physique du calcul ne se reproduit pas~; la décision prise à partir de lui se refait à l'identique à partir de ces seules valeurs. Les justificatifs sont écrits dans \fichier{justificatifs/AAAA-MM-JJ/HH.json}, à part du flot que lit la page.
+
+\subsection{Les sorties}
+
+Pour chaque heure jouée, \fichier{flot/AAAA-MM-JJ/HH.json} porte les notes de l'heure, au plus 900, prises à pas régulier s'il y en a davantage (les notes de bascule toujours gardées), le nombre total, l'heure de données lue, la part, le côté à la fin de l'heure, les bascules et retours par zéro, et le bilan de l'heure (sauts, premiers consécutifs, modifications, taille maximale, calcul et écoute, Kp et vent maximaux, plafond atteint, instant du calcul, déclenchement). Une note est la liste~: début dans l'heure (s), côté multiplié par le nombre de chiffres, $n$ modulo $3^{13}$, $d$, $p$ modulo 21, $p$ modulo 4, angle sur la spirale des premiers, saut, vent, rapport, puis les chiffres de $|p|$ (en entier jusqu'à 24 chiffres, sinon les dix premiers et les dix derniers), et «~bascule~» s'il y a lieu~; le départ $n$ vaut $p - d$. L'angle est $p$ modulo $2\pi$, calculé exactement en entiers avec $\pi$ par la formule de Machin ($16 \arctan 1/5 - 4 \arctan 1/239$) et 225 chiffres de plus que le nombre~; côté négatif, l'angle de $-p$ est le reflet de celui de $p$.
+
+\fichier{flot/histoire.json} garde de quoi refaire l'histoire à l'arrivée d'un visiteur~: un échantillon par heure jouée (sa première note écrite et son instant en heures depuis l'origine), éclairci en gardant un sur deux au-delà de 600, les notes de bascule toujours gardées~; toutes les bascules (instant en secondes depuis l'origine, taille, angle)~; tous les retours par zéro. \fichier{flot/index.json} liste les heures présentes et l'origine~; \fichier{flot/moteur.json} est l'état de reprise. Les heures de plus de huit jours sont retirées.
+
+\subsection{L'intégrité}
+
+Une heure jouée calculée et publiée n'est jamais recalculée. Le moteur refuse d'écrire sur un fichier d'heure ou de justificatifs qui existe déjà, refuse de repartir de zéro si son état manque alors qu'une histoire est publiée, et refuse un changement d'origine une fois le flot parti~; avant le départ, il efface l'histoire calculée pour l'ancienne origine, qui n'a jamais été jouée. Un lancement ne commence une heure jouée que si, au plafond de calcul, il peut la finir dans la durée permise (100~minutes dans la tâche horaire)~; près de la bascule, où une heure jouée coûte environ le tiers d'une heure de calcul, un lancement en fait ainsi au moins trois. Deux tâches horaires ne tournent jamais en même temps.
+
+L'historique git de la branche \fichier{main} croît sans compactage automatique~; aucune tâche ne le réécrit. Son examen et sa conservation à long terme relèvent d'une intervention annuelle du créateur de logiciels.
+
+\section{La page}
+
+\subsection{Structure}
+
+La page est un seul fichier. Elle porte une politique de sécurité de contenu qui n'autorise que ses cinq blocs de script et son bloc de style, chacun par son empreinte SHA-256, et ne permet de lire que des fichiers de son propre dépôt (\texttt{connect-src 'self'})~; elle interdit toute police et tout formulaire. Les images ne sont admises qu'en \texttt{data:} et \texttt{blob:}. Le nom et la version (\param{NOM_APP}, \param{VERSION_APP}) sont écrits dans le titre de l'onglet et dans l'en-tête par le script. Le tableau, nocturne, occupe tout l'écran~; seule la feuille est claire. Les cinq blocs sont, dans l'ordre~: les outils, les constantes et le ciel~; la vielle~; le tableau~; les données du dépôt~; la restitution, la mise en place et l'interface.
+
+\subsection{Le temps}
+
+Le temps du logiciel \param{T} est compté en heures du logiciel~: 25 fois le nombre d'heures réelles écoulées depuis l'origine, par l'horloge de l'appareil, et zéro avant l'origine~; c'est l'unité du moteur. La constante \param{ORIGINE} vaut \texttt{2026-12-21T11:00:00Z}, midi à Paris le lundi 21~décembre 2026, écrite en heure universelle. Avant l'origine, la page attend~: rien n'est lu ni restitué, la nuit et le solide sont ceux de l'heure zéro~; la torsion est réduite au tiers, la cage est tracée 2,2~fois plus opaque, les arêtes du solide dans le halo 2,4~fois plus pâles, et la brume des mille tirages respire, d'opacité $0{,}2 + 0{,}12 \sin(2\pi t/16\,\textrm{s})$~; si le son est donné, seuls les bourdons du côté positif sonnent. Quand l'origine passe, page ouverte, la restitution commence.
+
+\subsection{Les données du dépôt}
+
+Au chargement, la page demande \fichier{flot/index.json}. Elle ne restitue que si ce fichier est lisible et porte l'origine de la page~; sinon (fichier ouvert seul, sans réseau, ou dépôt dont le moteur n'a pas encore tourné), elle reste au repos, comme pendant l'attente, et le redemande chaque minute~; ouverte en fichier local, elle ne demande rien. Elle lit ensuite l'index des données, l'histoire, l'heure jouée précédente et l'heure en cours. L'histoire (\fichier{flot/histoire.json}) n'est retenue qu'entière et conforme~: même origine, dernière heure calculée, listes présentes et bornées, chaque échantillon, chaque bascule et chaque retour vérifiés~; un seul élément non conforme et le fichier est refusé en bloc, car en retenir une partie ferait croire à l'absence d'une bascule. Elle couvre le temps jusqu'à la fin de la dernière heure calculée. Une lecture infructueuse (fichier absent, illisible, non conforme, d'une autre origine) ne remplace jamais l'histoire déjà lue, ni une histoire plus courte (fichier ancien, servi par un cache). Une seule lecture de l'histoire, et un seul essai de chargement, à la fois. Chaque fichier est vérifié champ par champ~: une note doit avoir douze ou treize champs, des nombres dans leurs bornes et des chiffres de longueur fixe, sinon elle est écartée~; les listes sont bornées, et celles de l'histoire le sont par leur début, pour que l'histoire passée ne cède jamais la place aux heures calculées d'avance. Les fichiers de données sont lus comme dans Simplexe~I (\param{lireIndex}, \param{heureJouee}, \param{lireHeure}), avec la même vérification.
+
+Le ciel de l'instant est lu dans les quatre heures de données qui l'entourent (deux avant, celle de l'instant, la suivante), décalées de 48~heures~; l'heure de données d'une heure jouée est celle que le moteur a lue, écrite dans le fichier du flot, et à défaut la règle de Simplexe~I. Le vent est la dernière mesure à l'instant (sinon 400~km/s), le Kp la dernière valeur (sinon 2), le Bz la dernière valeur des mesures de vent (sinon 0), les valeurs de calme de Simplexe~I. Le ciel est relu chaque minute~; l'histoire à chaque heure, et chaque minute tant qu'elle est illisible, non conforme ou ne couvre pas l'heure qui vient.
+
+\subsection{La restitution}
+
+À chaque trame, la page pose, dans l'ordre, toutes les notes de l'heure jouée dont l'instant est passé, et demande l'heure suivante. Si l'heure jouée n'est pas lisible, la dernière note tient, la feuille le dit, et la page redemande l'heure chaque minute~; dès qu'elle paraît, les notes reprennent à leur instant. Une note posée prend du moteur son côté, sa taille, sa distance, son angle, son vent et le rapport du calcul~; sa hauteur est calculée par la page à partir de $p$ modulo 21 et modulo 4. Les bascules et les retours par zéro affichés sont ceux de l'histoire dont l'instant est passé, jamais au-delà du terme de l'histoire lue.
+
+Une note n'est posée que si l'histoire lue couvre son instant~: sinon une bascule ou un retour pourraient avoir eu lieu sans que la page le sache. Après l'origine, sans histoire valide qui couvre le présent, la page reste au repos, comme pendant l'attente, et la feuille dit l'histoire commune «~indisponible~» (illisible, non conforme ou pas encore lue)~: elle ne suppose aucune absence de bascule, ne dessine aucun bras de substitution et ne refait rien de l'histoire. Si l'histoire lue s'arrête avant le présent, la restitution est suspendue au dernier état certain~: la dernière note tient, la feuille donne le terme de l'histoire connue, et ses rythmes disent la suspension. Dès qu'une histoire valide couvre le présent, la page reprend d'elle-même~; après plus de deux minutes de suspension, la mise en place reconstitue l'état présent complet, bascules, bras fossiles et retours compris. La feuille distingue ainsi une histoire valide sans bascule («~aucune~») d'une histoire indisponible ou ancienne. Rien n'est ajouté à l'image.
+
+Ce qui se pose et s'entend ne dépend que de l'instant et des fichiers du dépôt. Les traces sont redessinées, quinze fois par seconde de l'horloge, à partir des notes des 200 dernières secondes, avec un effacement calculé selon leur âge. Le halo est tissé par pas de 1/60 seconde de l'horloge, non par trame~: si l'appareil est en retard de plus de douze pas, les plus anciens sont sautés. La palette, le solide et l'état de la figure qui sert à poser une note sont calculés à partir de l'instant seul. Les sons suivent un programme commun et le chien est calé sur l'horloge. Seuls l'inclinaison de l'appareil, la taille de l'écran et sa densité de pixels font varier l'image d'un appareil à l'autre.
+
+Un onglet resté plus de deux minutes sans trame, ou une autre taille d'écran, refait la mise en place.
+
+\subsection{La mise en place}
+
+Au chargement après l'origine, la page reparcourt l'histoire~: les échantillons de \fichier{flot/histoire.json} antérieurs à l'heure précédente, puis toutes les notes de l'heure précédente et de l'heure en cours jusqu'à maintenant dont l'instant est couvert par l'histoire lue, chacune posée avec son instant (le temps du logiciel vaut alors 25~fois l'heure de l'échantillon) et les bascules passées à cet instant. Aucun premier n'est calculé. La pose dispose de 12~ms par trame et vise 4~secondes~; au-delà de 3,6~secondes, toutes les notes restantes sont posées d'un coup, sans en sauter aucune. Pendant la mise en place, les traces sont rendues à l'instant de la dernière note posée, la nuit et le solide sont ceux du présent, et le son ne joue rien.
+
+\subsection{Le son}
+
+Le son est produit dans la page par Web Audio, au premier geste du visiteur.
+
+\emph{Hauteur.} Le premier est pris modulo~21. Le reste modulo~7 donne le degré dans le mode, le tiers l'octave, sur trois octaves à partir de la tonique moins une octave. Un premier supérieur à 7 ne tombe jamais sur le degré 0. Le mode vient du Bz à l'instant de la note~: lydien au-dessus de 2, ionien entre 0 et 2, mixolydien entre $-2$ et 0, dorien en dessous~; côté négatif, son miroir (locrien, phrygien, éolien, dorien). La tonique est sol (67 en MIDI) côté positif, do (60) côté négatif. Un premier de la forme $4k+1$ reçoit une doublure deux degrés plus haut. Un premier dont la distance au départ est inférieure au tiers du logarithme naturel du nombre reçoit une appoggiature du degré supérieur.
+
+\emph{Durée.} Le programme du son est déduit des notes de l'heure jouée, à partir de sa première note~: à la fin de chaque note sonore, le son prend la dernière note posée~; s'il n'en est pas venu de nouvelle, il attend la suivante. Sa durée vaut $0{,}5 \ln(d + 2) \times (0{,}75 + 2{,}5\,e)$ secondes, où $d$ est la distance parcourue et $e$ le temps d'écoute d'un entier, bornée entre 0,9 et 4,5~secondes. Le programme repart au début de chaque heure. Donner le son fait entendre aussitôt l'événement en cours.
+
+\emph{Timbre.} Chaque hauteur est une corde simulée par l'algorithme de Karplus-Strong~: une ligne à retard d'une période, amortie par la moyenne de deux échantillons (facteur 0,9965), excitée en continu par un bruit filtré dont la pression varie lentement, passée dans une tangente hyperbolique (gain 1,6), rendue sur 2,6~secondes après 0,8~seconde de mise en vibration, bouclée par un fondu de 0,25~seconde, normalisée à 0,5. Les cordes sont calculées au premier usage, au quart de demi-ton près, et gardées en mémoire. Une note est une corde en boucle~; le changement de note est un fondu bref (constantes de temps de 30 à 35~ms), sans glissé. Une même onde lente, aléatoire, fait trembler la justesse de toutes les cordes de ±5~centièmes de demi-ton.
+
+\emph{Chaîne.} Les cordes passent par une légère saturation, quatre résonances (290, 480, 1\,050 et 2\,600~Hz), un passe-bas (2\,600~Hz côté positif, 1\,200 côté négatif), une réflexion de 1,1~ms, puis une modulation d'amplitude, la roue, à 3,1~Hz (2,4 côté négatif), elle-même modulée à 0,13~Hz. Un bruit de colophane à craquements épars s'y ajoute. Le tout passe par un compresseur et une réverbération de 2,2~secondes (part humide 0,3). Le volume général monte en 1,2~seconde.
+
+\emph{Bourdons.} Le bourdon (sol~2 ou do~2) dérive de ±12~centièmes à 0,05~Hz. La mouche (ré~3 ou sol~2) est doublée par une seconde corde désaccordée de 6~centièmes. Une corde de fatigue, une seconde mineure au-dessus du bourdon côté positif, un triton côté négatif, a un volume de $0{,}35 \sqrt{\textrm{rapport}}$, borné à 0,35, où le rapport est celui que le moteur écrit avec la note (calcul cumulé sur le tiers de l'écoute cumulée, 24 dernières notes). Au passage d'un côté à l'autre, les bourdons sont remplacés en fondu de 1,2~seconde.
+
+\emph{Chien.} Tant que le Kp dépasse 5, un coup de chien est programmé toutes les 0,75~seconde, compté depuis 1970 sur l'horloge de l'appareil~: une corde à l'octave du bourdon, de 0,34~seconde, décroissante, hachée à 34~Hz.
+
+\subsection{Le tableau}
+
+Le tableau est un canevas carré dont le côté vaut 1,08 fois le plus grand côté de l'écran, centré, avec une densité de pixels plafonnée à 1,5 et une surface interne d'au plus 1\,250~pixels de côté, agrandie à l'écran. La figure est réglée sur les quatre cinquièmes du plus petit côté. Elle penche de 0,15 fois l'angle d'inclinaison latérale de l'appareil, borné à ±6°~; sur iPhone, la permission est demandée au premier toucher. Le fond de la page prend la couleur du sol.
+
+\emph{Le triangle.} Un triangle équilatéral, tourné de $-20$°, est divisé sur treize niveaux. À chaque niveau, ses côtés sont coupés aux pieds des céviennes du point de poids (0,23~; 0,515~; 0,255)~; les trois sous-triangles des sommets sont les chambres. Un entier est placé par son résidu modulo $3^{13}$~: chaque chiffre en base~3, du dernier au premier, choisit une chambre. Côté négatif, les poids sont inversés (0,255~; 0,515~; 0,23). Chaque chambre tourne d'un angle tiré de son adresse, d'au plus 16° au premier niveau et 24° aux suivants, multiplié par la dislocation~: $(0{,}25 + 0{,}75 \min(1{,}6~; \log_{10}(\textrm{chiffres})/2)) \times (0{,}75 + 0{,}5\,(\textrm{vent} - 280)/500)$.
+
+\emph{La note posée.} Pour chaque note, au plus 36 entiers franchis sont placés, puis déposés peu à peu au fil de la note, en proportion de son avancée, la note suivante achevant le dépôt~; un multiple de 3 devient un éclat de brume, d'autant plus grand que sa valuation 3-adique est forte~; les autres, un point pâle. Le premier laisse dans la mémoire sa chambre de niveau 5 en craie et une braise~; il lâche une flambette (au plus 90 en même temps). Ses neuf premières chambres sont tracées en craie interrompue, et pâlissent pendant la note. Un éventail relie le centre de torsion à au plus quatorze des entiers déjà déposés, puis au premier quand tous le sont. Les positions de la note sont calculées avec la torsion, le tourbillon, la spirale et les masses vers lesquels tend l'affichage à l'instant de la note, et avec la palette de cet instant.
+
+\emph{La chromation.} La graine de l'heure tire une nuit parmi sept, par le premier tirage d'un générateur mulberry32 amorcé par la graine multipliée par 31. Chaque nuit a cinq couleurs (sol, lune, image, brume, flamme), qui varient puis sont ramenées~: sol très sombre, lune, image et brume froides ou grises, flamme seule chaude, entre 20 et 70° de teinte. Au changement d'heure du logiciel, les couleurs glissent de la nuit précédente à la nouvelle avec une constante de 1,2~seconde.
+
+\emph{La gravitation.} La graine de l'heure tire aussi un solide parmi les cinq solides de Platon (graine modulo 5). Ses sommets, sur la sphère unité, tournent d'un tour toutes les deux heures du logiciel, avec une inclinaison qui oscille, et sont projetés sur un cercle de rayon $0{,}38$ côté. Chaque sommet est une masse de poids $4/n \times (0{,}55 + 0{,}45\,z)$. Tout point de la figure est déplacé vers chaque masse de $k\,m\,\vec r/(r^2 + \varepsilon^2)$, avec $k = 0{,}0042$ côté², $\varepsilon = 0{,}07$ côté, et une fraction au plus de 0,85 de la distance. Au changement d'heure, les masses du solide précédent passent à celles du nouveau en 3~secondes. Les flambettes sont déviées par les mêmes masses. Les arêtes du solide ne sont tracées que dans le halo.
+
+\emph{La torsion et le halo.} Après la gravitation, chaque point tourne autour du centre de torsion d'un angle $e^{-r^2/R^2}\,(\tau + \sigma\,r/R + \varphi)$, avec $R = 0{,}42$ côté~: une spirale d'Archimède sous une enveloppe en cloche. L'angle $\tau$ vaut $(0{,}45 + 0{,}35 \min(1{,}3~; \textrm{dislocation}))$, de signe négatif côté négatif, multiplié par $0{,}85 + 0{,}15$ fois une sinusoïde de 11~secondes, et y tend avec une constante de 2~secondes~; le pas $\sigma$ tend vers $0{,}9$, de signe négatif côté négatif, avec la même constante~; la phase $\varphi$ glisse vers $0{,}4\,(\theta - \pi)$, où $\theta$ est l'angle du dernier premier sur la spirale des premiers, avec une constante de 3~secondes~; le centre suit le point de fuite. Les échos du halo multiplient ensemble $\tau$, $\sigma$ et $\varphi$. Les côtés sont redécoupés en seize segments avant d'être déplacés.
+
+\emph{Le halo.} Il est tracé dans deux toiles à pleine résolution, ajoutées en lumière à l'image, qui gardent ce qu'on y dessine et s'effacent de 3,5~\% à intervalles réguliers. Chaque pas de 1/60 seconde de l'horloge ajoute à la plus jeune, en mode additif et en traits de 0,3 à 0,65~pixel~: un écho de la figure (le triangle, les trois premières chambres et les quatre plus grandes chambres du premier courant), tordu d'un facteur $g$ tiré entre 1 et 6,5, d'opacité $0{,}03\,e^{-(g-1)/1{,}4}$~; seize bras, partant chacun d'un des 144 derniers premiers, tiré avec une préférence pour les plus récents, dans la direction de son angle $\theta$ à 0,045~radian près~; chaque bras va d'un rayon $r_1$ entre 0,04 et 1,04~$R$ à un rayon $r_2$ plus grand de 0,12 à 0,57~$R$ (au plus 1,2~$R$), est enroulé de $2\sigma\,r/R$ radians, ondule de 0,025~radian au plus, puis passe par la gravitation et la torsion~; son opacité, de 0,05 à 0,12, baisse avec l'âge du premier et s'éteint entre 0,55 et 1,15~$R$~; trois grains de poussière de 0,6~pixel sont semés le long de chaque bras~; un pas sur deux, les arêtes du solide, d'opacité $0{,}006$ fois le poids. Les valeurs sont tirées par la fonction de hachage à partir du numéro du pas. Les deux toiles se relaient toutes les 30~secondes~: la plus vieille, qui ne reçoit plus de fils, s'éteint linéairement pendant 30~secondes puis repart vide. Le premier pas où 24 premiers au moins sont connus sème d'un coup les quatre-vingts pas qui précèdent. Enfin, les 144 derniers premiers sont posés directement sur l'image, chacun à son angle $\theta$, le plus récent au centre et les plus anciens jusqu'à $1{,}03\,R$, en étoiles d'un pixel entourées d'un disque pâle de 2,2~pixels, dont l'éclat varie lentement.
+
+\emph{L'âge.} Comme dans Simplexe~I, un âge croît sans borne et de plus en plus lentement~: $A = \ln(1 + h/36)/\ln 21$, où $h$ est le nombre d'heures réelles écoulées depuis l'origine ($T/25$). Il vaut 0 à l'origine, 0,2 au bout d'un jour, 1 d'un mois, 1,58 de six mois, 1,81 d'un an~; ses effets sont plafonnés à 2,5. Il ne dépend ni du côté ni de la taille du flot. Il épaissit le halo~: l'effacement de 3,5~\% revient tous les $\textrm{arrondi}(4v)$ pas, avec $v = 1 + 0{,}9A$~; chaque pas tisse $\textrm{arrondi}(16(1 + 0{,}6A))$ bras, qui vont jusqu'à $(1{,}2 + 0{,}35A)\,R$ et s'éteignent entre $0{,}55 + 0{,}25A$ et $1{,}15 + 0{,}25A$ fois $R$, épaissis de $1 + 0{,}15A$~; les échos sont tordus jusqu'à $6{,}5 + 2A$ fois. Les opacités des bras et des échos sont multipliées par $(1 + 0{,}5A)/(v(1 + 0{,}6A))$, si bien que la lumière du halo ne croît que de moitié par unité d'âge.
+
+\emph{Les bascules passées.} Chaque bascule enregistre la taille atteinte, l'instant et l'angle $\theta$ de son premier. À chaque trame, chaque bascule passée est tracée sur l'image, par-dessus le halo, en bras fossile~: trois fils serrés (écart de 0,006~radian, 0,4 à 0,5~pixel, opacités 0,16, 0,32 et 0,16) partant de 0,05 à 0,09~$R$ jusqu'à $R\,(0{,}3 + 0{,}7\min(1, c/2\,000))$ pour une bascule de $c$ chiffres, enroulés de $2\sigma\,r/R$ et passés par la gravitation et la torsion, dans la couleur froide de la nuit. Un nœud (un disque de 2,4~pixels d'opacité 0,12 et un point de 1,2~pixel d'opacité 0,7) marque l'extrémité. L'opacité est multipliée par $1/(1 + 0{,}45\,k)$, où $k$ compte les bascules plus récentes~: les bras anciens pâlissent sans disparaître.
+
+\emph{La brume des mille tirages.} L'image de \fichier{brume/brume-mille-tirages.jpg} est embarquée dans la page. Elle est tendue sur une grille de $12 \times 12$ autour du centre de torsion, sur 0,95 côté, tournée d'un angle tiré de la graine de l'heure~; chaque nœud passe par la gravitation puis par la torsion, chaque maille est portée par deux applications affines, et le tout s'éteint dans un fondu circulaire. Elle est refaite une trame sur quatre, à demi-résolution, sur fond noir, teintée par la couleur de la lune, et posée en mode écran avec une opacité $0{,}16 + 0{,}2 \sin(\pi\,a)$, où $a$ est l'avancée dans l'heure du logiciel.
+
+\emph{Le reste.} La mémoire (chambres en craie et braises des premiers) et la brume des éclats sont redessinées à chaque pas de 1/15 seconde de l'horloge~: chaque trace y est posée avec l'opacité qu'elle aurait après un effacement de 0,16~\% (mémoire) ou de 2,4~\% (brume) par pas depuis son dépôt, et disparaît sous un centième de son opacité. Un grain fractal de $192 \times 192$ (trois octaves, de pas 2, 6 et 18~pixels, en gris continus autour du gris moyen) est posé en mode recouvrement, d'opacité 0,13, sur la région de la figure~; il dérive d'environ 4~pixels par seconde. Un voile radial assombrit les bords. En bas à droite de l'écran, deux mots en Times New Roman~: «~simplexe-II~», d'opacité 0,17, et «~doc~», d'opacité 0,38, qui remonte à 0,9 au passage du curseur~; c'est un lien vers le paquet \fichier{pieces/simplexe-ii-pieces-ecrites.zip} du dépôt, téléchargé sous ce nom~; après trois secondes sans mouvement, ils pâlissent à 0,10 et 0,12. Un toucher bref sur l'image donne ou retire le son~; un appui d'au moins 0,65~seconde ouvre la feuille.
+
+\subsection{La feuille}
+
+La feuille, ouverte par un appui long sur l'image ou par la touche~i, se ferme par son bouton, par la touche~i, par la touche Échap ou par un toucher hors d'elle. Elle porte le bouton du son, les liens vers les pièces écrites (chemins relatifs du dépôt), le texte d'explication, et affiche l'origine, l'état (présent, mise en place, attente, repos, heure non lisible, suspendu), l'âge (depuis l'origine et en temps du logiciel) avec le nombre de notes calculées par GitHub pour l'heure, le côté et les retours par zéro, la taille et la distance, le départ et le premier, abrégés, la note, le rapport du calcul au tiers de l'écoute avec une jauge, la nuit et le solide, le ciel d'avant-hier et les six dernières bascules, ou l'histoire commune «~indisponible~» ou «~ancienne~», avec son terme. Tout passe par du texte~; aucun HTML n'est injecté. Au clavier, la barre d'espace donne le son.
+
+\section{Sécurité}
+
+La page ne charge rien hors d'elle-même et de son dépôt~: sa politique de sécurité de contenu n'autorise que ses blocs de script et de style, par leurs empreintes, ne permet la lecture que des fichiers du dépôt et interdit toute police externe et tout formulaire~; la brume est embarquée en \texttt{data:}. Les fichiers lus sont tenus pour non fiables et vérifiés champ par champ~; les titres d'articles ne sont jamais affichés. La page ne reçoit aucune saisie, ne garde rien dans le navigateur et ne recueille rien sur ses visiteurs. Tout l'affichage passe par du texte, sans balisage inséré. Les sorties sont le lien «~doc~», qui télécharge le paquet des pièces écrites, et le son, produit seulement après un toucher ou une touche. Sur iPhone, la permission de lire l'inclinaison est demandée au premier toucher. Les écarts aux règles de développement sont déclarés dans le registre de livraison~: le tableau nocturne et la lecture des fichiers du dépôt. Seule la collecte appelle des services extérieurs~; les autres programmes ne lisent que les fichiers du dépôt et les épreuves qu'on leur désigne. Les justificatifs des bascules ne retiennent de la machine que ses caractéristiques techniques et, de GitHub Actions, le dépôt, le commit, la tâche et le lancement~; aucune variable d'environnement n'est recopiée en entier. Le dépôt ne porte aucun lien de session de conception~: \fichier{.claude/settings.json} empêche Claude Code d'en ajouter aux commits et aux demandes de fusion. Les tâches de GitHub ont le droit d'écrire dans le dépôt et de réactiver leurs planifications~; aucune ne réécrit l'historique~; elles déposent sous le nom «~Marcel Simplexe~», avec l'adresse sans réponse du robot de GitHub.
+
+\section{Les programmes}
+
+\subsection{\texorpdfstring{\fichier{outils/collecter.py}}{outils/collecter.py}}
+
+La collecte de Simplexe~I, reprise sans l'état du monde~: ses fonctions d'appel sont identiques à celles de Simplexe~I. Pour chaque heure UTC achevée (trois minutes après la fin de l'heure) et jusqu'à 72~heures manquées, elle lit le vent du satellite actif en L1 (mesures datées de leur arrivée sur Terre, à 1,5~million de kilomètres divisés par la vitesse), le Kp et les modifications de fr.wikipedia (jusqu'à 80 pages de 500), et écrit \fichier{donnees/AAAA-MM-JJ/HH.json}. Un fichier écrit n'est jamais réécrit. Elle tient à jour \fichier{donnees/index.json} et retire de la page les fichiers de plus de huit jours. Toute réponse des services est tenue pour non fiable et convertie champ par champ.
+
+\subsection{\texorpdfstring{\fichier{outils/moteur.py}}{outils/moteur.py}}
+
+Décrit dans la section «~Le moteur~». Options d'essai~: \param{--maintenant}, \param{--origine}, \param{--part}, \param{--minutes}.
+
+\subsection{\texorpdfstring{\fichier{outils/premiers.py}}{outils/premiers.py}}
+
+La fonction \param{monter(n)} fait monter le flot depuis l'entier signé \param{n} jusqu'au premier rencontré, par fenêtres criblées puis le test BPSW de GMP (\param{gmpy2.is_bpsw_prp})~; la fenêtre (de 64 à 4\,096 entiers, au moins deux fois le logarithme du nombre) et la borne du crible (de 64 à 65\,536, quatre fois le nombre de bits) sont proportionnées à la taille du nombre. Elle rend le premier signé, la distance et les secondes de calcul. Côté négatif, elle traverse zéro vers 2.
+
+\subsection{\texorpdfstring{\fichier{outils/enregistrer.py}}{outils/enregistrer.py}}
+
+Après le moteur, le programme ouvre chaque fichier du flot publié et, pour chaque heure jouée achevée qui n'est pas encore dans l'archive, ajoute à \fichier{AAAA/AAAA-MM-JJ.jsonl}, dans la branche \fichier{archive}, une ligne tirée du bilan de l'heure~: les champs lus par le journal, la première bascule et toutes les bascules, chacune avec son justificatif recopié tel quel de \fichier{justificatifs/} (un champ \param{justificatifs_absents} le signale s'il manque), les retours, l'heure de données, le plafond atteint, l'instant du calcul, le retard (vrai si l'heure a été calculée après son début) et la version de la page servie. Une ligne écrite n'est jamais réécrite.
+
+\subsection{\texorpdfstring{\fichier{outils/mesurer.py}}{outils/mesurer.py}}
+
+Pour chaque taille demandée (par défaut 500, 1\,000, 2\,000, 3\,000, 4\,000, 6\,000 et 8\,000 chiffres), le programme crible des fenêtres entières de nombres tirés au hasard (générateur amorcé par 1858) et teste tous les survivants, pendant un temps borné (240~secondes par défaut). Il ajuste une loi de puissance au coût par entier et en déduit, pour trois tempos (0,02~; 0,1~; 0,2~seconde du logiciel par entier) divisés par l'horloge 25, la taille à laquelle le calcul égale l'écoute. Il écrit \fichier{mesures.json} et, sur GitHub, le résumé de la tâche. Un essai local de quinze secondes par taille, jusqu'à 3\,000 chiffres, a donné un coût en puissance 2,6 du nombre de chiffres~; aux tempos de la version~1.1.0, les seuils s'en déduisent vers 1\,300 à 3\,200 chiffres, extrapolés au-delà de 3\,000.
+
+\subsection{\texorpdfstring{\fichier{outils/fabriquer-brume.py}}{outils/fabriquer-brume.py}}
+
+Le programme lit les mille épreuves (\fichier{images/*.jpg}), les passe en gris à $512 \times 512$, calcule leur moyenne et leur maximum, lisse le maximum par un flou gaussien d'écart type 3~pixels, étire moyenne et maximum entre leurs centiles 1 et 99,7, forme la moyenne texturée par le maximum, l'étire à nouveau, l'élève à la puissance 1,15, la lisse par un flou gaussien d'écart type 1,5~pixel, l'éteint vers les bords entre 0,30 et 0,48 du côté depuis le centre, et l'enregistre en JPEG de qualité 88. Les épreuves ne sont pas dans le dépôt.
+
+\subsection{\texorpdfstring{\fichier{outils/journal.py}}{outils/journal.py}}
+
+Le programme lit les essais (\fichier{essais/*.json}), l'archive de la branche \fichier{archive}, ouverte dans \fichier{archive/}, le registre des éditions et la date de l'origine écrite dans \fichier{index.html}. Une ligne illisible est comptée et signalée, jamais corrigée. Si l'empreinte des sources et la version du programme sont celles de la dernière édition, il n'écrit rien de nouveau, sauf avec l'option \param{--forcer}. Sinon il écrit \fichier{pieces/sources/III-journal.tex}, avec une chronologie jour par jour jusqu'à 62~jours de vie, mois par mois précédée d'une ligne par année jusqu'à cinq ans, par année au-delà~; chaque affirmation y est marquée \emph{établi} ou \emph{déduit}, avec un lien vers son fichier, dans la branche \fichier{archive} pour les lignes de l'archive. La section «~Événements~» y est un registre complet, en tableau (date UTC, événement, preuve), trié dans l'ordre chronologique et produit par onze règles fixes écrites en tête du programme~: l'origine~; la première et la dernière heure jouée de l'archive~; chaque bascule, à son instant, avec le calcul et le seuil cumulés sur sa fenêtre et leur rapport, tirés de son justificatif, les 24 mesures restant dans la ligne de l'archive à laquelle renvoie le lien~; chaque retour par zéro, à son instant~; chaque millier de chiffres atteint pour la première fois~; chaque heure sans modification de Wikipédia et chaque heure de Kp d'au moins~5, avec son effet ou son absence d'effet~; chaque rupture (heure de données remplacée ou illisible), chaque heure jouée calculée après son début et chaque heure dont le calcul a atteint son plafond~; chaque lacune (plus d'une heure entre deux heures enregistrées, ligne ou fichier illisible)~; les extrêmes de la période~; chaque intervention humaine (essai de la page, tâche horaire lancée à la main, changement de version, correction d'une édition, inscrite au registre des éditions)~; chaque édition du journal, datée du jour, la sienne comprise. Il inscrit l'édition dans \fichier{pieces/editions/registre.json} (numéro, date, période couverte, empreintes~; une édition parue n'est jamais recomposée~: s'il en existe déjà une du jour, elle demeure, sauf avec l'option \param{--forcer}, qui la remplace et le note au registre), réécrit le tableau des éditions de la note de fabrication entre deux repères, compile la pièce III et la note avec XeLaTeX dans un dossier de travail, refuse tout résultat qui porte une erreur, met à jour les PDF et garde chaque édition de la pièce III dans \fichier{pieces/editions/}. Il refait enfin le paquet \fichier{pieces/simplexe-ii-pieces-ecrites.zip}~: les pièces présentes, de I à la note, à dates fixes, si bien qu'un même contenu donne le même fichier.
+
+\subsection{\texorpdfstring{\fichier{.github/workflows/heure.yml}}{.github/workflows/heure.yml}}
+
+La tâche tourne chaque heure à hh:07~UTC et peut se lancer à la main~; deux exécutions ne se chevauchent jamais~; elle s'arrête au plus tard après 120~minutes. Elle réactive d'abord les planifications des tâches «~Heure~» et «~journal~», que GitHub désactive après 60~jours sans activité. Sur une machine Ubuntu, avec Python 3.12 et gmpy2 2.3.2, elle lance la collecte, puis le moteur (100~minutes au plus), dépose \fichier{donnees/}, \fichier{flot/} et \fichier{justificatifs/} sur la branche \fichier{main} (cinq essais, en se replaçant sur la dernière version en cas de croisement), ouvre la branche \fichier{archive} (créée au premier lancement), y lance l'enregistreur et dépose ce qu'il a ajouté.
+
+\subsection{\texorpdfstring{\fichier{.github/workflows/journal.yml}}{.github/workflows/journal.yml}}
+
+La tâche tourne chaque nuit à 0~h~17~UTC et peut se lancer à la main. Elle réactive les planifications, ouvre la branche \fichier{archive} dans \fichier{archive/}, installe XeLaTeX et ses extensions, exécute \fichier{outils/journal.py}, puis, si le dossier \fichier{pieces/} a changé, le dépose sur \fichier{main} (cinq essais, en se replaçant sur la dernière version en cas de croisement). Deux exécutions ne se chevauchent jamais.
+
+\section{Faits constatés}
+
+\begin{itemize}
+\item Les premiers trouvés sont des premiers probables au sens BPSW~; aucun contre-exemple n'est connu.
+\item Le présent est compté par l'horloge de l'appareil~: une horloge fausse décale d'autant l'instant restitué.
+\item La mise en place ne rejoue des heures antérieures à l'heure précédente qu'un échantillon par heure~; les traces n'en gardent rien, comme chez un visiteur présent depuis longtemps, mais la spirale des 144 derniers premiers peut en contenir au début d'une heure pauvre en notes.
+\item Les échantillons de \fichier{flot/histoire.json} sont éclaircis au-delà de 600, mais les notes de bascule sont toujours gardées~: la liste s'allonge d'une note par bascule.
+\item La note en suspens à la fin d'une heure jouée est reportée dans l'heure suivante avec son début relatif~; une note qui commencerait plus d'une heure plus tard y serait écrite avec un début supérieur à 3\,600~secondes, et la page ne la jouerait pas.
+\item Au-dessous de cinq images par seconde, le halo saute des pas~; il redevient le même que chez les autres visiteurs une minute après le retour d'une cadence suffisante.
+\item Dans l'aperçu, l'effacement de 0,16~\% par trame de la mémoire était sans effet sur un canevas à 8 bits par canal~: les traces s'y accumulaient depuis l'ouverture de la page. La version 1.0.0 calcule l'effacement voulu.
+\item Le flot n'a pas encore tourné sur GitHub~: le moteur et la page ont été éprouvés hors de GitHub, sur les 193 fichiers d'heure réels de Simplexe~I, datés huit jours plus tard.
+\item L'historique git de \fichier{main} croît d'environ 0,5~Go par an (données, flot, justificatifs, pièces)~; rien ne le compacte automatiquement.
+\item Aucune bascule n'a encore eu lieu sur GitHub~: les justificatifs ont été éprouvés hors de GitHub, sur des bascules provoquées par une part de la machine réduite à 0,00002, et chaque décision a été refaite à partir de l'archive seule.
+\item La page n'a été éprouvée qu'avec Chromium~; Firefox et Edge restent à essayer.
+\item Le lien «~doc~» ne mène au paquet que dans la page publiée avec le dépôt~; le fichier ouvert seul ne le trouve pas.
+\end{itemize}
+
+\newpage
+\section{Versions}
+
+Jusqu'à la version~0.7.0, la page s'appelait «~Flot des premiers, aperçu~».
+
+\begin{footnotesize}\begin{longtable}{C{1.4cm}L{11.7cm}}
+\toprule
+Version & Ce qui change \\
+\midrule\endhead
+0.1.0 & Aperçu jouable~: flot de premiers (Miller-Rabin), vielle à oscillateurs, triangle 3-adique à l'encre sur papier, rythmes de ×1 à ×36\,000, bascule mesurée. \\
+0.2.0 & Tableau nocturne au procédé simplexe~: chambres en craie, dislocation, flambettes, éclats, miroir à la bascule, chromation des sept nuits, grain, voile. \\
+0.3.0 & Torsion de la figure autour du point de fuite et halo. \\
+0.4.0 & Rythme normal ×600~; hauteurs modulo 21 sur trois octaves, doublures, ornements~; le son prend son propre pas. \\
+0.5.0 & Son plus lent~: saturation, colophane, grondement, bourdon qui dérive, corde de fatigue, salle de pierre. \\
+0.6.0 & Cordes simulées (Karplus-Strong), changements de note sans glissé, caisse et pièce de bois. \\
+0.7.0 & Rythme normal ×80. \\
+0.8.0 & Simplexe II~: premiers consécutifs entre les sauts, horloge du logiciel depuis une origine fictive, mise en place, présent, accélérations hors du présent, mots «~simplexe-II~» et «~doc~». \\
+0.9.0 & Gravitation d'un solide de Platon sur toute la figure. \\
+0.10.0 & Horloge ×25~; brume des mille tirages, déformée par la gravitation et la torsion. \\
+0.11.0 & Format entier, comme Simplexe I~: l'image occupe tout l'écran, pivote et penche avec l'appareil~; toucher pour le son~; la feuille «~doc~» réunit l'état, les rythmes et le texte. \\
+0.12.0 & Image plus fluide (surface plafonnée, travaux répartis sur les trames), entiers franchis déposés au fil de la note, tempo plus vif (0,02 à 0,2), durée du son logarithmique, mots «~simplexe-II~» et «~doc~» comme dans Simplexe I. \\
+0.13.0 & «~doc~» télécharge le paquet des pièces écrites, comme dans Simplexe I~; la feuille s'ouvre par un appui long ou la touche~i. \\
+0.14.0 & La torsion devient une spirale reliée à la spirale des premiers (angle $p$ modulo $2\pi$, $\pi$ calculé par la formule de Machin)~; le halo garde les 144 derniers premiers à leur angle. \\
+0.15.0 & Grain doux et lent, brume lissée~; le halo, flou à basse résolution, devient un halo de fils d'un demi-pixel à pleine résolution (échos, bras enroulés vers les angles des derniers premiers, poussière, arêtes du solide) et d'étoiles d'un pixel. \\
+0.16.0 & Démarrage différé, comme Simplexe I~: origine datée (le 14~décembre 2026 à midi, heure de Paris), attente avant le départ, départ en direct page ouverte, origine fictive de dix jours au choix pour l'aperçu. \\
+0.16.1 & Lien vers la pièce~I dans la feuille. \\
+0.17.0 & L'âge, comme dans Simplexe~I~: il épaissit le halo~; chaque bascule passée laisse un bras fossile à l'angle de son premier. \\
+1.0.0 & Le logiciel publié~: la page restitue le flot calculé par GitHub, avec les données réelles d'avant-hier (celles de Simplexe~I)~; plus de données simulées, de calcul de premiers ni de rythmes~; origine au 21~décembre 2026~; mise en place à partir de l'histoire écrite par GitHub~; traces, halo, sons et chien réglés sur l'horloge commune~; lecture des seuls fichiers du dépôt. L'aperçu 0.17.0 est gardé à part, dans \fichier{apercu/}. \\
+1.0.1 & Une note n'est posée que si l'histoire lue couvre son instant~: sans histoire valide, la page reste au repos~; si l'histoire lue s'arrête avant le présent, la restitution est suspendue au dernier état certain~; la feuille distingue une histoire valide sans bascule d'une histoire indisponible ou ancienne~; histoire refusée en bloc si un élément n'est pas conforme, jamais remplacée par une plus courte~; nouvel essai chaque minute et reprise automatique. \\
+\bottomrule
+\end{longtable}\end{footnotesize}
+
+\noindent\begin{footnotesize}\begin{tabular}{L{4.3cm}C{1.3cm}L{7cm}}
+\toprule
+Programme & Version & Historique \\
+\midrule
+\fichier{index.html} & 1.0.1 & Voir le tableau précédent. \\
+\fichier{outils/collecter.py} & 1.0.0 & Première version, reprise de la collecte 1.1.0 de Simplexe~I sans l'état du monde. \\
+\fichier{outils/moteur.py} & 1.2.0 & 1.0.0~: première version. 1.1.0~: l'archive passe sur sa branche (bilan écrit dans le flot)~; refus de réécrire une heure calculée ou de repartir sans état~; une heure n'est commencée que si le plafond tient dans la durée du lancement. 1.2.0~: le justificatif de chaque bascule. \\
+\fichier{outils/premiers.py} & 1.1.0 & 1.0.0~: première version. 1.1.0~: crible et fenêtre proportionnés à la taille du nombre. \\
+\fichier{outils/enregistrer.py} & 1.1.0 & 1.0.0~: première version. 1.1.0~: le justificatif de chaque bascule est recopié dans l'archive. \\
+\fichier{outils/mesurer.py} & 1.1.0 & 1.0.0, première version~; 1.1.0, tempos de 0,02 à 0,2. \\
+\fichier{outils/fabriquer-brume.py} & 1.1.0 & 1.0.0~: première version. 1.1.0~: maximum et brume lissés, qualité 88. \\
+\fichier{outils/journal.py} & 1.4.0 & 1.0.0~: première version. 1.1.0~: la section «~Événements~» devient le registre complet, dates des éditions comprises. 1.2.0~: une édition parue n'est jamais recomposée. 1.3.0~: l'archive est lue dans sa branche~; heures en retard et calcul plafonné consignés. 1.4.0~: chaque bascule et chaque retour d'une heure, à son instant, avec le résumé du justificatif. \\
+\fichier{pieces/sources/schemas/schemas.py} & 1.2.0 & 1.0.0~: première version. 1.1.0~: trajet des données réelles. 1.2.0~: la bascule montre que ses mesures sont archivées. \\
+\fichier{outils/page/build_csp.py} & — & Sans numéro de version. \\
+\fichier{outils/page/verif_regles.py} & — & Sans numéro de version. \\
+\fichier{.github/workflows/heure.yml} & — & Sans numéro de version. \\
+\fichier{.github/workflows/journal.yml} & — & Sans numéro de version. \\
+\fichier{.github/workflows/essai-seuil.yml} & — & Sans numéro de version. \\
+\bottomrule
+\end{tabular}\end{footnotesize}
+
+\end{document}

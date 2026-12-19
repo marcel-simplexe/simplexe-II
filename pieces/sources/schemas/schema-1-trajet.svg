@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="270" viewBox="0 0 560 270" font-family="EB Garamond, Garamond, serif">
+<defs><marker id="p" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L7.5,4 L0,7.2" fill="none" stroke="#555" stroke-width="1"/></marker></defs>
+<g transform="translate(0 12)">
+<rect x="10" y="14" width="118" height="62" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="69.0" y="36.2" font-size="10.5" text-anchor="middle" fill="#222">NOAA SWPC</text>
+<text x="69.0" y="48.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">vent solaire mesuré en L1</text>
+<text x="69.0" y="60.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">(v, Bz) ; Kp</text>
+<rect x="10" y="96" width="118" height="62" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="69.0" y="118.2" font-size="10.5" text-anchor="middle" fill="#222">Wikipédia en français</text>
+<text x="69.0" y="130.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">modifications d'articles</text>
+<text x="69.0" y="142.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">de l'heure achevée</text>
+<rect x="150" y="30" width="112" height="112" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="206.0" y="64.8" font-size="10.5" text-anchor="middle" fill="#222">Collecte horaire</text>
+<text x="206.0" y="76.6" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">GitHub Actions,</text>
+<text x="206.0" y="89.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">collecter.py, la collecte</text>
+<text x="206.0" y="101.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">de Simplexe I ; mesures</text>
+<text x="206.0" y="113.8" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">datées de leur arrivée</text>
+<rect x="282" y="14" width="84" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="324.0" y="36.2" font-size="10.5" text-anchor="middle" fill="#222">donnees/</text>
+<text x="324.0" y="48.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">un fichier par</text>
+<text x="324.0" y="60.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">heure UTC</text>
+<rect x="282" y="96" width="84" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="324.0" y="118.2" font-size="10.5" text-anchor="middle" fill="#222">Moteur</text>
+<text x="324.0" y="130.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">moteur.py ; mesure</text>
+<text x="324.0" y="142.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">son temps de calcul</text>
+<rect x="386" y="14" width="76" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="424.0" y="36.2" font-size="10.5" text-anchor="middle" fill="#222">flot/</text>
+<text x="424.0" y="48.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">notes, histoire,</text>
+<text x="424.0" y="60.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">état de reprise</text>
+<rect x="386" y="96" width="76" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="424.0" y="118.2" font-size="10.5" text-anchor="middle" fill="#222">branche archive</text>
+<text x="424.0" y="130.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">une ligne par</text>
+<text x="424.0" y="142.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">heure jouée</text>
+<rect x="482" y="14" width="70" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="517.0" y="36.2" font-size="10.5" text-anchor="middle" fill="#222">La page</text>
+<text x="517.0" y="48.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">restitue</text>
+<text x="517.0" y="60.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">l'heure jouée</text>
+<rect x="482" y="96" width="70" height="62" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="517.0" y="118.2" font-size="10.5" text-anchor="middle" fill="#222">Le journal</text>
+<text x="517.0" y="130.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">pièce III,</text>
+<text x="517.0" y="142.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">chaque nuit</text>
+<path d="M128.0,45.0 L150.0,66.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M128.0,127.0 L150.0,106.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M262.0,66.0 L282.0,45.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M324.0,76.0 L324.0,96.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M366.0,120.0 L376.0,120.0 L376.0,45.0 L386.0,45.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M424.0,76.0 L424.0,96.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M462.0,45.0 L482.0,45.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M462.0,127.0 L482.0,127.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M366.0,32.0 L374.0,32.0 L374.0,8.0 L517.0,8.0 L517.0,14.0" fill="none" stroke="#888" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="446.0" y="5.0" font-size="8.2" text-anchor="middle" fill="#444" font-style="italic">le ciel d'avant-hier</text>
+<line x1="20" y1="200" x2="545" y2="200" stroke="#555" stroke-width="0.7"/>
+<line x1="60" y1="196" x2="60" y2="204" stroke="#555" stroke-width="0.7"/>
+<text x="60.0" y="191.0" font-size="9.5" text-anchor="middle" fill="#222">t</text>
+<text x="60.0" y="216.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">la mesure, la modification</text>
+<line x1="206" y1="196" x2="206" y2="204" stroke="#555" stroke-width="0.7"/>
+<text x="206.0" y="191.0" font-size="9.5" text-anchor="middle" fill="#222">t + 1 h, ou plus</text>
+<text x="206.0" y="216.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">collecte ; rattrapage sur 72 h</text>
+<line x1="340" y1="196" x2="340" y2="204" stroke="#555" stroke-width="0.7"/>
+<text x="340.0" y="191.0" font-size="9.5" text-anchor="middle" fill="#222">t + 1 h, ou plus</text>
+<text x="340.0" y="216.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">calcul de l'heure jouée t + 48 h</text>
+<line x1="504" y1="196" x2="504" y2="204" stroke="#555" stroke-width="0.7"/>
+<text x="504.0" y="191.0" font-size="9.5" text-anchor="middle" fill="#222">t + 48 h</text>
+<text x="504.0" y="216.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">joué dans la page</text>
+<rect x="10" y="241" width="14" height="9" rx="1.5" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="29.0" y="248.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">donnée externe</text>
+<rect x="99.142875" y="241" width="14" height="9" rx="1.5" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="118.1" y="248.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">calcul</text>
+</g>
+</svg>

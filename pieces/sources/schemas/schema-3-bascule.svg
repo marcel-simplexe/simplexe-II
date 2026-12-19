@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="446" viewBox="0 0 560 446" font-family="EB Garamond, Garamond, serif">
+<defs><marker id="p" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L7.5,4 L0,7.2" fill="none" stroke="#555" stroke-width="1"/></marker></defs>
+<rect x="10" y="14" width="150" height="50" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="85.0" y="36.4" font-size="10.5" text-anchor="middle" fill="#222">NOAA SWPC</text>
+<text x="85.0" y="48.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">vitesse du vent v</text>
+<rect x="10" y="84" width="150" height="50" rx="2" fill="none" stroke="#555" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="85.0" y="100.2" font-size="10.5" text-anchor="middle" fill="#222">L'horloge</text>
+<text x="85.0" y="112.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">un chiffre de plus par</text>
+<text x="85.0" y="124.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">heure réelle (côté positif)</text>
+<rect x="10" y="154" width="150" height="50" rx="2" fill="none" stroke="#555" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="85.0" y="170.2" font-size="10.5" text-anchor="middle" fill="#222">La machine de GitHub</text>
+<text x="85.0" y="182.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">temps mesuré de chaque</text>
+<text x="85.0" y="194.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">recherche de premier</text>
+<rect x="10" y="224" width="150" height="50" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="85.0" y="246.4" font-size="10.5" text-anchor="middle" fill="#222">Wikipédia</text>
+<text x="85.0" y="258.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">chaque modification : un saut</text>
+<rect x="186" y="14" width="138" height="50" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="255.0" y="30.2" font-size="10.5" text-anchor="middle" fill="#222">Temps d'écoute</text>
+<text x="255.0" y="42.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">0,02 + 0,18 (780 − v) / 500 s</text>
+<text x="255.0" y="54.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">par entier franchi</text>
+<rect x="186" y="84" width="138" height="50" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="255.0" y="100.2" font-size="10.5" text-anchor="middle" fill="#222">Taille des nombres</text>
+<text x="255.0" y="112.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">le coût d'un entier croît</text>
+<text x="255.0" y="124.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">avec elle</text>
+<rect x="186" y="154" width="138" height="50" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="255.0" y="176.4" font-size="10.5" text-anchor="middle" fill="#222">Temps de calcul</text>
+<text x="255.0" y="188.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">par entier franchi</text>
+<rect x="186" y="238" width="138" height="58" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="255.0" y="258.2" font-size="10.5" text-anchor="middle" fill="#222">Calcul &gt; écoute / 3 ?</text>
+<text x="255.0" y="270.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">cumulés sur les 24 dernières</text>
+<text x="255.0" y="282.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">notes ; côté positif</text>
+<path d="M160.0,39.0 L186.0,39.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M160.0,109.0 L186.0,109.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M160.0,179.0 L186.0,179.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M255.0,134.0 L255.0,154.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M255.0,204.0 L255.0,238.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M324.0,39.0 L340.0,39.0 L340.0,267.0 L324.0,267.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<path d="M160.0,249.0 L172.0,249.0 L172.0,262.0 L186.0,262.0" fill="none" stroke="#888" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="10.0" y="288.0" font-size="8.6" text-anchor="start" fill="#444" font-style="italic">relance une recherche, sans effet sur le rapport :</text>
+<text x="10.0" y="299.0" font-size="8.6" text-anchor="start" fill="#444" font-style="italic">calcul et écoute portent sur les mêmes entiers</text>
+<line x1="372" y1="104.0" x2="548" y2="104.0" stroke="#CCC" stroke-width="0.5"/>
+<line x1="372" y1="34" x2="372" y2="174" stroke="#555" stroke-width="0.6"/>
+<text x="368.0" y="107.0" font-size="8.8" text-anchor="end" fill="#222">0</text>
+<text x="372.0" y="14.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">taille du flot (signée), sans échelle</text>
+<path d="M372.0,104.0 L424.8,42.0 L424.8,166.0 L477.6,104.0 L521.6,52.5 L521.6,155.5 L548.0,124.5" fill="none" stroke="#222" stroke-width="1"/>
+<text x="424.8" y="37.0" font-size="8.6" text-anchor="middle" fill="#444" font-style="italic">bascule</text>
+<text x="521.6" y="47.5" font-size="8.6" text-anchor="middle" fill="#444" font-style="italic">bascule</text>
+<text x="477.6" y="117.0" font-size="8.6" text-anchor="middle" fill="#444" font-style="italic">retour par zéro</text>
+<text x="460.0" y="186.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">temps</text>
+<rect x="352" y="252" width="120" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="412.0" y="269.2" font-size="10.5" text-anchor="middle" fill="#222">Bascule</text>
+<text x="412.0" y="281.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">le flot passe dans les négatifs ;</text>
+<text x="412.0" y="293.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">ses 24 mesures sont archivées</text>
+<path d="M324.0,280.0 L352.0,280.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<line x1="412" y1="296" x2="412" y2="348" stroke="#555" stroke-width="0.7"/>
+<line x1="60" y1="348" x2="500" y2="348" stroke="#555" stroke-width="0.7"/>
+<path d="M60.0,348.0 L60.0,360.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<rect x="8" y="360" width="104" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="60.0" y="377.2" font-size="10.5" text-anchor="middle" fill="#222">Descente</text>
+<text x="60.0" y="389.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">un chiffre de moins</text>
+<text x="60.0" y="401.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">par heure réelle</text>
+<path d="M170.0,348.0 L170.0,360.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<rect x="118" y="360" width="104" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="170.0" y="377.2" font-size="10.5" text-anchor="middle" fill="#222">Retour par zéro</text>
+<text x="170.0" y="389.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">à un million : le flot</text>
+<text x="170.0" y="401.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">repart côté positif</text>
+<path d="M280.0,348.0 L280.0,360.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<rect x="228" y="360" width="104" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="280.0" y="377.2" font-size="10.5" text-anchor="middle" fill="#222">Vielle</text>
+<text x="280.0" y="389.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">profil négatif, en do,</text>
+<text x="280.0" y="401.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">sombre ; mode en miroir</text>
+<path d="M390.0,348.0 L390.0,360.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<rect x="338" y="360" width="104" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="390.0" y="377.2" font-size="10.5" text-anchor="middle" fill="#222">Tableau</text>
+<text x="390.0" y="389.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">figure en miroir, flamme</text>
+<text x="390.0" y="401.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">froide, torsion inversée</text>
+<path d="M500.0,348.0 L500.0,360.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<rect x="448" y="360" width="104" height="52" rx="2" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="500.0" y="377.2" font-size="10.5" text-anchor="middle" fill="#222">Bras fossile</text>
+<text x="500.0" y="389.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">à l'angle du premier ;</text>
+<text x="500.0" y="401.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">pâlit, ne disparaît pas</text>
+<text x="10.0" y="322.0" font-size="9.3" text-anchor="start" fill="#444" font-style="italic">Le vent fixe le temps d'écoute, donc le seuil ;</text>
+<text x="10.0" y="334.0" font-size="9.3" text-anchor="start" fill="#444" font-style="italic">la machine, par son temps de calcul, déclenche.</text>
+<rect x="10" y="429" width="14" height="9" rx="1.5" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="29.0" y="436.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">donnée externe</text>
+<rect x="99.142875" y="429" width="14" height="9" rx="1.5" fill="none" stroke="#555" stroke-width="0.7"/>
+<text x="118.1" y="436.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">calcul</text>
+<rect x="159.087625" y="429" width="14" height="9" rx="1.5" fill="none" stroke="#555" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="178.1" y="436.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">sans donnée externe</text>
+</svg>

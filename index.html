@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<!--
+=====================================================================================
+ SIMPLEXE II · GUIDE DE LECTURE POUR LE RELECTEUR
+=====================================================================================
+ 1. CE QUE FAIT L'OUTIL : la page du logiciel Simplexe II. Elle RESTITUE une
+    histoire qu'elle ne contribue pas à écrire. Le flot d'entiers, qui monte de
+    premier en premier et saute à chaque modification de Wikipédia, est calculé
+    sur GitHub par outils/moteur.py (mesure du calcul, rétroaction, bascules,
+    retours par zéro), avec le ciel et Wikipédia d'il y a 48 heures, et écrit
+    dans flot/. La page joue ces notes à leur instant, à l'horloge commune
+    (25 heures du logiciel par heure réelle depuis l'ORIGINE) : chaque premier
+    devient une note de vielle et se pose dans un triangle 3-adique tracé au
+    procédé simplexe, que déforme la gravitation d'un solide de Platon. Le ciel
+    (vent, Kp, Bz) est lu dans donnees/ (outils/collecter.py, comme pour
+    Simplexe I). À l'arrivée, la mise en place reconstitue l'état présent à
+    partir de l'histoire écrite par GitHub. Avant l'origine, le flot attend.
+    Ce qui se pose et s'entend ne dépend que de l'instant et des fichiers du
+    dépôt : ni de la durée de la visite, ni des trames, ni de l'appareil, ni du
+    son. Si l'état commun n'est pas lisible, la page garde le dernier état lu,
+    ou reste au repos ; elle ne simule rien. Une note n'est posée que si
+    l'histoire commune lue (flot/histoire.json : bascules, retours) couvre son
+    instant ; sinon la restitution est suspendue au dernier état certain, et
+    sans histoire lisible la page reste au repos ; l'histoire est redemandée
+    chaque minute et tout reprend dès qu'elle couvre le présent. Une histoire
+    valide déjà lue n'est jamais remplacée par une lecture infructueuse. L'aperçu de conception, qui
+    simulait le ciel et calculait les premiers, est à part, dans apercu/.
+    Format entier : l'image occupe tout l'écran ; un toucher donne ou retire le
+    son, un appui long ouvre une feuille claire ; « doc » télécharge le paquet
+    des pièces écrites du dépôt.
+ 2. FRONTIÈRE DE CONFIANCE : les fichiers lus dans le dépôt (donnees/index.json,
+    donnees/AAAA-MM-JJ/HH.json, flot/index.json, flot/histoire.json,
+    flot/AAAA-MM-JJ/HH.json) sont NON FIABLES : chaque champ est vérifié et borné
+    (bloc 5), rien n'entre en HTML (textContent seulement). La CSP limite la
+    lecture au dépôt (connect-src 'self'). Rien ne sort, rien n'est recueilli.
+ 3. CARTE DU FICHIER : Bloc 1 outils, constantes et ciel ; Bloc 2 la vielle
+    (cordes simulées, Web Audio) ; Bloc 3 le tableau, triangle 3-adique au
+    procédé simplexe (canvas), traces et halo à l'horloge commune ; Bloc 4 les
+    données du dépôt ; Bloc 5 restitution, mise en place et interface.
+ 4. MARQUEURS : [AUDIT:SEC] contrôle ; [AUDIT:ENTREE] donnée non fiable ;
+    [AUDIT:SINK] HTML injecté ; [AUDIT:INTEGRITE] empreintes, sorties ;
+    [AUDIT:LIMITE] limite connue et assumée.
+ 5. RÈGLES : SEC-01 à SEC-13, UI-01 et UI-02 du skill dev-html-securise.
+    Non applicables ici : SEC-04, SEC-06, SEC-11, SEC-12, SEC-13 (aucun export,
+    aucune donnée personnelle chargée à masquer).
+ 6. LIVRAISON : build_csp.py (option incrementer), puis verif_regles.py et
+    test_navigateur.py. Ne jamais modifier un script ou le bloc de style sans
+    relancer build_csp.py : leurs empreintes sont dans la CSP.
+ 7. RISQUES RÉSIDUELS : écart UI-01 déclaré (le tableau est nocturne, comme le
+    procédé simplexe, et occupe tout l'écran ; seule la feuille est claire) ;
+    écart SEC-08 déclaré (fetch des seuls fichiers du dépôt, comme Simplexe I) ;
+    l'horloge commune est celle de l'appareil : une horloge fausse de quelques
+    minutes décale d'autant l'instant restitué ; au-dessous de cinq images par
+    seconde, le halo saute des pas (il se refait en une minute).
+=====================================================================================
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5TjaVtzP/pPVMA3UnNdbCjCv5aPbxRypxsl3LeEj9yw=' 'sha256-yrCeIUdJM6gxI+FUeoh16+aYGXM6uOk1eVPRF53wNZY=' 'sha256-jhdTkq9nEtzAp4iQ676OVjCDGUVI+DE4LjnLNFru8vc=' 'sha256-3RstjyfaBhIzCFozESMti7IJDL6m/0mRdWDeoAmvWMc=' 'sha256-IYH2hGph6TD7TgYyfb130DxZqVWf4+iN3V8VuIBCqMc='; style-src 'sha256-+4h9Fzo5KeW0Qr/OKQL1tUT7MuMnlCfEeFwjN7B3YOc='; img-src data: blob:; connect-src 'self'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Simplexe II</title>
+<style>
+/* Format entier : l'image nocturne occupe tout l'écran (écart UI-01 déclaré) ; la feuille « doc » reste claire.
+   Aucun attribut style= (SEC-02) : la taille, la position et l'inclinaison de la toile sont posées par el.style. */
+:root{color-scheme:only light;--fond:#f4f1ea;--panneau:#fbfaf6;--texte:#231d17;--doux:#6b6258;--ligne:#ddd6c9;--sepia:#3a2e24;--bleu:#24407a;--alerte:#9a3b1e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0c11}
+body{font:15px/1.45 Georgia,"Times New Roman",serif;color:var(--texte)}
+#toile{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:block;touch-action:manipulation;cursor:pointer}
+/* Les deux mots, comme dans Simplexe I : la police du premier web ; le nom presque effacé (0,17), « doc » un peu plus
+   présent (0,38), qui remonte à 0,9 au passage du curseur ; au repos (trois secondes sans mouvement), 0,10 et 0,12.
+   « doc » est un simple lien vers le paquet des pièces écrites du dépôt (fichier statique, aucune donnée produite). */
+.marques{position:fixed;right:14px;bottom:10px;font:14px/1 "Times New Roman",Times,serif;color:#e8e8ee;z-index:2;user-select:none}
+.marques span,.marques a{opacity:.17;transition:opacity .6s ease}
+.marques a{color:inherit;text-decoration:none;padding-left:8px;opacity:.38}
+.marques a:hover,.marques a:focus-visible{opacity:.9;outline:none}
+body.repos .marques span{opacity:.10}
+body.repos .marques a{opacity:.12}
+body.repos .marques a:hover{opacity:.9}
+#doc-panneau{position:fixed;inset:0;z-index:3;background:rgba(10,12,17,.55);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:4vh 10px}
+#doc-panneau[hidden]{display:none}
+.feuille{background:var(--fond);color:var(--texte);width:100%;max-width:720px;border-radius:8px;padding:14px 18px 24px}
+.tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font-size:19px;font-weight:normal;letter-spacing:.02em;margin:4px 0 2px}
+h2{font-size:16px;font-weight:normal;margin:16px 0 4px}
+.sous{margin:0 0 10px;color:var(--doux);font-size:13px}
+.commandes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+button{font:inherit;font-size:14px;padding:6px 11px;border:1px solid var(--ligne);border-radius:6px;background:var(--panneau);color:var(--texte);cursor:pointer}
+button[aria-pressed="true"]{background:var(--sepia);color:#fbfaf6;border-color:var(--sepia)}
+.vitesses{display:flex;flex-wrap:wrap;gap:4px}
+.vitesses small{display:block;font-size:10px;opacity:.75}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:14px}
+dt{color:var(--doux)}
+dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chiffres{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.jauge{height:8px;background:var(--panneau);border:1px solid var(--ligne);border-radius:4px;overflow:hidden;margin-top:3px;max-width:320px}
+.jauge span{display:block;height:100%;width:0;background:var(--sepia)}
+.jauge.depasse span{background:var(--alerte)}
+.negatif{color:var(--bleu)}
+ol{margin:2px 0 0;padding-left:20px;font-size:13px}
+#doc-details p{margin:8px 0;font-size:14px}
+a{color:var(--bleu)}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main id="contenu">
+<canvas id="toile" role="img" aria-label="Triangle 3-adique nocturne où les nombres premiers brûlent dans leurs chambres ; toucher pour le son"></canvas>
+<div class="marques"><span>simplexe-II</span> <a id="doc" href="pieces/simplexe-ii-pieces-ecrites.zip" download="simplexe-ii-pieces-ecrites.zip">doc</a></div>
+<div id="doc-panneau" hidden>
+<div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre">
+<div class="tete"><h1 id="titre">Simplexe II</h1><button id="fermer" type="button">fermer</button></div>
+<p class="sous">Le ciel et Wikipédia sont ceux d'avant-hier : la page joue, avec quarante-huit heures de retard, les fichiers que GitHub dépose chaque heure dans le dépôt, et les notes que la machine de GitHub a calculées pour l'heure présente. Tous les visiteurs voient et entendent le même flot. Cette feuille s'ouvre par un appui long sur l'image ou la touche i. Au clavier : espace pour le son, Échap pour fermer.</p>
+<div class="commandes">
+  <button id="son" type="button">Jouer le son</button>
+</div>
+<dl>
+  <dt>Origine</dt><dd id="v-origine"></dd>
+  <dt>Rythme</dt><dd id="v-rythme"></dd>
+  <dt>Âge</dt><dd id="v-temps"></dd>
+  <dt>Côté</dt><dd id="v-cote"></dd>
+  <dt>Taille</dt><dd id="v-taille"></dd>
+  <dt>Le flot part de</dt><dd id="v-depart" class="chiffres"></dd>
+  <dt>et s'arrête sur</dt><dd id="v-premier" class="chiffres"></dd>
+  <dt>Note</dt><dd id="v-note"></dd>
+  <dt>Calcul / tiers de l'écoute<br><small>24 dernières notes, sur GitHub</small></dt><dd><span id="v-rapport"></span><div class="jauge" id="jauge"><span id="jauge-barre"></span></div></dd>
+  <dt>Nuit, solide</dt><dd id="v-nuit"></dd>
+  <dt>Ciel d'avant-hier</dt><dd id="v-ciel"></dd>
+  <dt>Bascules</dt><dd><span id="v-nb-bascules">aucune</span><ol id="v-bascules"></ol></dd>
+</dl>
+<p class="sous">Pièces écrites, dans le dépôt : <a href="pieces/simplexe-ii-I-doctrine.pdf">I. Doctrine et conception</a> · <a href="pieces/simplexe-ii-II-technique.pdf">II. Caractéristiques techniques</a> · <a href="pieces/simplexe-ii-III-journal.pdf">III. Journal d'exécution</a> · <a href="pieces/simplexe-ii-note-de-fabrication.pdf">Note de fabrication</a>.</p>
+<div id="doc-details">
+  <h2>Ce que montre la page</h2>
+  <p>L'image occupe tout l'écran, comme celle de Simplexe I : elle n'a ni haut ni bas, suit la rotation de l'appareil et penche légèrement quand on l'incline. Un toucher sur l'image donne ou retire le son, que le navigateur ne laisse partir qu'après un geste. En bas à droite, deux mots presque effacés : « simplexe-II », et « doc », qui télécharge le paquet des pièces écrites, comme dans Simplexe I (dans le fichier ouvert seul, hors du dépôt, ce lien ne mène nulle part et la page reste au repos). Cette feuille s'ouvre par un appui long sur l'image.</p>
+  <p>Simplexe II fait monter un flot d'entiers de nombre premier en nombre premier. Entre deux modifications de Wikipédia, le flot suit les premiers consécutifs ; chaque modification le fait sauter ailleurs, à la taille du moment, en un nombre tiré de son numéro. Chaque premier devient une note de vielle et se pose dans un triangle. Les modifications et le ciel (vent solaire, Kp, Bz) sont ceux d'il y a quarante-huit heures, tels que la collecte horaire les a déposés dans le dépôt : la même collecte que celle de Simplexe I.</p>
+  <p>L'horloge du logiciel avance de 25 heures par heure réelle, et la taille des nombres d'un chiffre par heure réelle. Le départ est différé : avant l'origine, le flot attend ; le triangle reste au repos sous la brume des mille tirages qui respire, et la vielle, si l'on donne le son, ne tient que ses bourdons. À l'origine, le flot part d'un million. Ce n'est pas l'appareil qui calcule : chaque heure, la machine de GitHub fait monter le flot pour l'heure qui sera jouée deux jours plus tard et dépose ses notes dans le dépôt. La page les joue à leur instant : tous les visiteurs, quel que soit leur appareil et depuis quand ils regardent, voient et entendent le même flot. À l'arrivée, la mise en place reprend en quatre à cinq secondes l'histoire écrite par GitHub, puis les notes de l'heure jusqu'à maintenant, sans calculer un seul premier.</p>
+  <p>Plus les nombres sont grands, plus les premiers s'espacent et plus le calcul coûte. La machine de GitHub ne consacre au flot qu'un tiers de son temps : quand, sur les 24 dernières notes, son calcul dépasse le tiers de la durée des notes, le flot bascule. Il passe dans les négatifs, remonte vers zéro d'un chiffre par heure, puis repart d'un million. La jauge « calcul / tiers de l'écoute » montre ce rapport : le flot bascule quand il dépasse 100 %. Si, exceptionnellement, l'heure jouée n'est pas encore publiée, la dernière note tient jusqu'à ce qu'elle le soit ; si l'histoire commune (les bascules et les retours) n'est pas lisible ou s'arrête avant le présent, la page s'en tient au dernier état certain, le dit ici, et reprend d'elle-même dès qu'elle l'est.</p>
+  <p>Le son garde son propre pas : à la fin de chaque note, il prend le dernier premier trouvé, et sa durée croît comme le logarithme de la distance parcourue (une note dure de 0,9 à 4,5 secondes). La hauteur vient du premier modulo 21 : douze notes sur trois octaves, jamais la tonique. Les premiers de la forme 4k + 1 sont doublés à la tierce, et ceux qui suivent de très près le premier précédent reçoivent un ornement. La vielle est faite de cordes simulées, frottées sans cesse par la roue, dans une caisse de bois : les notes changent d'un coup, comme sous les touches du clavier ; le bourdon dérive lentement hors de l'accord, la colophane craque, et une corde dissonante monte quand la machine peine à suivre.</p>
+  <p>Le tableau suit le procédé simplexe. Le triangle est une carte des distances 3-adiques : deux nombres y sont proches quand leur différence est divisible par une grande puissance de 3. Chaque premier s'allume dans ses chambres emboîtées, tracées en craie interrompue, et s'en échappe en flambette sans pesanteur : il est la seule chaleur de la nuit. Les entiers franchis restent froids ; les multiples de 3, de 9, de 27 tombent en éclats tordus vers le coin du zéro, où les premiers n'entrent jamais. Plus les nombres grandissent, plus les chambres se disloquent. Toute la figure est tordue en spirale autour du point de fuite. Cette spirale est celle des nombres premiers : posés au rayon n et à l'angle n, ils se rangent en bras ; chaque premier a ainsi un angle, p modulo 2π, calculé avec autant de chiffres de π qu'il en faut. À chaque premier, la spirale pivote vers son angle. Autour d'elle, un halo se tisse fil à fil, en traits d'un demi-pixel, comme une gravure : des échos de plus en plus tordus et de plus en plus pâles de la figure, et des bras de galaxie partis dans la direction des 144 derniers premiers, enroulés dans le sens du flot et semés de poussière. Les 144 derniers premiers y brillent en étoiles d'un pixel, le plus récent au centre. Avec l'âge, comme dans Simplexe I, le halo s'épaissit : ses fils sont plus nombreux, vivent plus longtemps et vont plus loin. Chaque bascule passée y laisse un bras fossile, froid, tourné vers l'angle du premier où le flot a basculé, d'autant plus long que la bascule était grande ; les plus anciens pâlissent sans disparaître. Au-dessus du triangle, un solide de Platon, tiré par la graine de l'heure, tourne lentement en trois dimensions : ses sommets sont des masses qui attirent et déforment tous les sommets et les côtés des chambres, rassemblent la brume et les braises, et dévient les flambettes. Le solide ne se montre pas ; on ne le devine qu'à ce qu'il déforme, et à ses arêtes, fils presque invisibles dans le halo. Sous la figure flotte la brume des mille tirages : les mille épreuves du procédé simplexe, fondues en une seule image, tournée chaque heure d'un angle nouveau, déformée par la même gravitation et la même torsion ; elle monte puis s'éteint au fil de chaque heure du logiciel.</p>
+  <p>À la bascule, le point de fuite passe en miroir, la division du triangle se renverse, la torsion change de sens et la flamme se refroidit. Les couleurs sont celles d'une des sept nuits des Légendes rustiques, tirée par la graine de chaque heure.</p>
+</div>
+</div>
+</div>
+</main>
+<script>
+"use strict";
+/* [AUDIT] BLOC 1 · OUTILS, CONSTANTES ET CIEL
+   Rien n'est simulé : le ciel est lu dans le dépôt (bloc 4). Les générateurs pseudo-aléatoires fixes ne servent qu'au
+   timbre de la vielle, au grain et à la chromation. Tout l'affichage passe par textContent (aucun innerHTML). */
+
+
+// [AUDIT] Version et nom (SEC-07, UI-02) : une seule source pour l'écran et l'onglet.
+const VERSION_APP = "1.0.1";
+const NOM_APP = "Simplexe II";
+document.title = NOM_APP + " " + VERSION_APP;
+document.getElementById("titre").textContent = NOM_APP + " " + VERSION_APP;
+
+const $ = (s) => document.querySelector(s);
+
+// [AUDIT:SEC] Échappement HTML (SEC-01). Gardé par principe : l'outil n'injecte aucun HTML, tout passe par textContent.
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// L'horloge du logiciel : 25 heures par heure réelle, comme dans le moteur de GitHub (HORLOGE de outils/moteur.py).
+const LOGICIEL = { horloge: 25 };
+
+// L'origine : le moment où le flot part. Avant, le logiciel attend. Elle est écrite en heure universelle : le « Z » final
+// est indispensable, sans lui chaque navigateur lirait l'heure dans son propre fuseau et deux visiteurs éloignés ne
+// verraient plus le même présent. En décembre, midi à Paris s'écrit 11:00:00Z.
+const ORIGINE = Date.parse("2026-12-21T11:00:00Z");   // midi à Paris, le lundi 21 décembre 2026
+const origine = () => ORIGINE;
+
+// Générateur pseudo-aléatoire déterministe (mulberry32), le même que celui de Simplexe I.
+// [AUDIT:LIMITE] Il ne sert qu'au timbre de la vielle et à la chromation, jamais à produire un secret : SEC-10 ne s'applique pas.
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// Empreinte FNV-1a sur les points de code, comme empreinte() de Simplexe I (graine modulo 100 000).
+function empreinte(texte) {
+  let h = 2166136261;
+  for (const ch of texte) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h % 100000;
+}
+
+const borner = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// Le ciel de l'instant T (temps du logiciel) : celui d'avant-hier, lu dans le dépôt (cielReel, bloc 4).
+const ciel = { vent: (T) => cielReel.vent(T), kp: (T) => cielReel.kp(T), bz: (T) => cielReel.bz(T) };
+// Temps d'écoute par entier franchi (secondes du logiciel) : vent fort, tempo rapide. Le vent est borné entre 280 et
+// 780 km/s, comme dans le moteur de GitHub.
+const ecouteVent = (v) => 0.02 + 0.18 * (780 - borner(v, 280, 780)) / 500;
+</script>
+<script>
+"use strict";
+/* [AUDIT] BLOC 2 · LA VIELLE (Web Audio)
+   Des cordes simulées (Karplus-Strong excité en continu par la roue), sans oscillateur électronique : la chanterelle
+   change de note d'un coup comme sous la touche, le bourdon dérive, la mouche bat, une corde dissonante monte avec la
+   fatigue de la machine, le chien claque quand le Kp s'agite. Une caisse de bois, une pièce de bois autour.
+   Deux profils : côté positif, en sol et clair ; côté négatif, en do et sombre. Rien n'est chargé. */
+
+const MODES = { lydien: [0, 2, 4, 6, 7, 9, 11], ionien: [0, 2, 4, 5, 7, 9, 11], mixolydien: [0, 2, 4, 5, 7, 9, 10],
+  dorien: [0, 2, 3, 5, 7, 9, 10], eolien: [0, 2, 3, 5, 7, 8, 10], phrygien: [0, 1, 3, 5, 7, 8, 10], locrien: [0, 1, 3, 5, 6, 8, 10] };
+const NOMS_MODES = { lydien: "lydien", ionien: "ionien", mixolydien: "mixolydien", dorien: "dorien", eolien: "éolien", phrygien: "phrygien", locrien: "locrien" };
+const MIROIR = { lydien: "locrien", ionien: "phrygien", mixolydien: "eolien", dorien: "dorien" };
+const NOTES = ["do", "do♯", "ré", "mi♭", "mi", "fa", "fa♯", "sol", "la♭", "la", "si♭", "si"];
+const PROFILS = {
+  "+": { nom: "positif, en sol, clair", tonique: 67, bourdon: 43, mouche: 50, coupure: 2600, roue: 3.1 },
+  "-": { nom: "négatif, en do, sombre", tonique: 60, bourdon: 36, mouche: 43, coupure: 1200, roue: 2.4 },
+};
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function modeDe(T, signe) {
+  const b = ciel.bz(T);
+  const clair = b > 2 ? "lydien" : b > 0 ? "ionien" : b > -2 ? "mixolydien" : "dorien";
+  return signe > 0 ? clair : MIROIR[clair];
+}
+
+const son = { ctx: null, actif: false, profil: "+", prochainChien: 0, evenement: null, cordes: new Map(), chiens: new Map(), voix: null, double: null };
+
+// Une corde frottée simulée (Karplus-Strong excité en continu) : une ligne à retard de la longueur d'une période,
+// amortie par une moyenne de deux échantillons, nourrie sans cesse par un bruit de colophane dont la pression varie
+// lentement, comme une roue tournée à la main. Le résultat est un peu râpé (tangente hyperbolique), puis bouclé
+// sans couture (fondu entre la fin et le début). Rien d'électronique dans le principe : c'est l'équation d'une corde.
+function rendreCorde(sr, f, secondes, graine, opts = {}) {
+  const rho = opts.rho ?? 0.9965, exc = opts.exc ?? 0.06, grain = opts.grain ?? 1.6, boucle = opts.boucle ?? true;
+  const P = sr / f - 0.5, N = Math.max(2, Math.floor(P)), frac = P - N;
+  const S = Math.round(sr * secondes), X = boucle ? Math.round(sr * 0.25) : 0, R = Math.round(sr * 0.8);
+  const L = N + 4, y = new Float32Array(L), out = new Float32Array(S + X), al = mulberry32(graine);
+  let w = 0, prec = 0, bruit = 0, pression = 1, cible = 1;
+  for (let n = 0; n < R + S + X; n++) {
+    if (n % 2205 === 0) cible = 0.7 + 0.6 * al();
+    pression += (cible - pression) * 0.0006;
+    const retarde = (1 - frac) * y[(w - N + L) % L] + frac * y[(w - N - 1 + L) % L];
+    bruit = 0.7 * bruit + 0.3 * (al() * 2 - 1);
+    const v = exc * pression * bruit + rho * 0.5 * (retarde + prec);
+    prec = retarde; y[w] = v; w = (w + 1) % L;
+    if (n >= R) out[n - R] = Math.tanh(grain * v);
+  }
+  const res = out.slice(boucle ? X : 0, (boucle ? X : 0) + S);
+  for (let j = 0; j < X; j++) res[S - X + j] = out[S + j] * (1 - j / X) + out[j] * (j / X);
+  let crete = 1e-9; for (let i = 0; i < res.length; i++) crete = Math.max(crete, Math.abs(res[i]));
+  for (let i = 0; i < res.length; i++) res[i] *= 0.5 / crete;
+  return res;
+}
+function corde(midi) {
+  const k = Math.round(midi * 4) / 4;
+  if (!son.cordes.has(k)) {
+    const sr = son.ctx.sampleRate, d = rendreCorde(sr, hz(k), 2.6, 1000 + Math.round(k * 4));
+    const b = son.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); son.cordes.set(k, b);
+  }
+  return son.cordes.get(k);
+}
+// Le chien : la corde de trompette qui fait claquer son chevalet mobile, environ 34 fois par seconde.
+function chien(midi) {
+  if (!son.chiens.has(midi)) {
+    const sr = son.ctx.sampleRate, d = rendreCorde(sr, hz(midi), 0.34, 77 + midi, { boucle: false, grain: 3, exc: 0.12 });
+    for (let n = 0; n < d.length; n++) d[n] *= Math.exp(-n / (0.11 * sr)) * (Math.sin(2 * Math.PI * 34 * n / sr) > 0 ? 1 : -0.25);
+    const b = son.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); son.chiens.set(midi, b);
+  }
+  return son.chiens.get(midi);
+}
+// Une pièce de bois : réponse de 2,2 s, quelques réflexions précoces, une queue sombre.
+function reponseSalle(ctx) {
+  const n = Math.round(ctx.sampleRate * 2.2), t = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const c = t.getChannelData(ch), al = mulberry32(31 + ch); let lisse = 0;
+    for (let i = 0; i < n; i++) { lisse = 0.7 * lisse + 0.3 * (al() * 2 - 1); c[i] = lisse * Math.pow(1 - i / n, 3.2) * 0.6; }
+    for (const ms of [7, 13, 19, 29, 41]) { const i = Math.round(ctx.sampleRate * (ms + 3 * ch) / 1000); c[i] += 0.5 * (al() > 0.5 ? 1 : -1) * Math.exp(-ms / 30); }
+  }
+  return t;
+}
+function tamponColophane(ctx) {
+  const t = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), c = t.getChannelData(0), al = mulberry32(7);
+  for (let i = 0; i < c.length; i++) c[i] = 0.4 * (al() * 2 - 1) + (al() < 0.0012 ? (al() * 2 - 1) * 1.8 : 0);
+  return t;
+}
+function tamponTremble(ctx) {          // un tremblement lent et aléatoire pour la justesse des cordes
+  const t = ctx.createBuffer(1, ctx.sampleRate * 7, ctx.sampleRate), c = t.getChannelData(0), al = mulberry32(19); let v = 0, w = 0;
+  for (let i = 0; i < c.length; i++) { w = 0.9995 * w + 0.0005 * (al() * 2 - 1); v = 0.999 * v + 0.001 * w; c[i] = v; }
+  let m = 1e-9; for (const x of c) m = Math.max(m, Math.abs(x)); for (let i = 0; i < c.length; i++) c[i] /= m;
+  return t;
+}
+
+// Une corde qui sonne en boucle, entrée en fondu ; son départ dans la boucle varie, pour ne jamais rejouer la même phase.
+function lancer(midi, bus, gain, t, fondu, ecart = 0) {
+  const src = son.ctx.createBufferSource(); src.buffer = corde(midi); src.loop = true; src.detune.value = ecart;
+  son.tremble.connect(src.detune);
+  const g = son.ctx.createGain(); g.gain.value = 0; src.connect(g).connect(bus);
+  src.start(t, hache(Math.round(midi * 4), Math.floor(t * 1000)) * 2.4);
+  g.gain.setTargetAtTime(gain, t, fondu);
+  return { src, g };
+}
+function eteindre(v, t, fondu) {
+  if (!v) return;
+  v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, fondu);
+  try { v.src.stop(t + fondu * 10); } catch (_) { /* déjà arrêtée */ }
+}
+
+function construireVielle() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  son.ctx = ctx;
+  const maitre = ctx.createGain(); maitre.gain.value = 0;
+  const comp = ctx.createDynamicsCompressor();
+  const salle = ctx.createConvolver(); salle.buffer = reponseSalle(ctx);
+  const humide = ctx.createGain(); humide.gain.value = 0.3;
+  maitre.connect(comp); maitre.connect(salle).connect(humide).connect(comp); comp.connect(ctx.destination);
+  const P = PROFILS["+"];
+  const filtre = (type, f, q, g = 0) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.gain.value = g; return x; };
+  // la caisse de bois : quelques résonances, une petite réflexion interne, puis le tremblement de la roue
+  const cordes = ctx.createGain(); cordes.gain.value = 0.55;
+  const rape = ctx.createWaveShaper(); rape.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(1.4 * (i * 2 / 1024 - 1)) / Math.tanh(1.4));
+  const r1 = filtre("peaking", 290, 1.2, 4), r2 = filtre("peaking", 480, 1.5, 3), r3 = filtre("peaking", 1050, 1.2, 4), r4 = filtre("peaking", 2600, 1, -3);
+  const caisse = filtre("lowpass", P.coupure, 0.8);
+  const reflet = ctx.createDelay(0.01); reflet.delayTime.value = 0.0011;
+  const retour = ctx.createGain(); retour.gain.value = 0.25; reflet.connect(retour).connect(reflet);
+  const refletG = ctx.createGain(); refletG.gain.value = 0.4;
+  const accent = ctx.createGain(); accent.gain.value = 1;
+  const roueBus = ctx.createGain(); roueBus.gain.value = 1;
+  cordes.connect(rape).connect(r1).connect(r2).connect(r3).connect(r4).connect(caisse);
+  caisse.connect(accent); caisse.connect(reflet); reflet.connect(refletG).connect(accent);
+  accent.connect(roueBus).connect(maitre);
+  const chant = ctx.createGain(); chant.gain.value = 0.9; chant.connect(cordes);
+  const bourdons = ctx.createGain(); bourdons.gain.value = 0.55; bourdons.connect(cordes);
+  const lfo = (f, prof, cible) => { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = prof; o.connect(g).connect(cible); o.start(); return o; };
+  // la roue : un tremblement lent et inégal
+  const roue = lfo(P.roue, 0.08, roueBus.gain); lfo(0.13, 0.6, roue.frequency);
+  // le tremblement de justesse, partagé par toutes les cordes (± 5 centièmes)
+  const tr = ctx.createBufferSource(); tr.buffer = tamponTremble(ctx); tr.loop = true;
+  const tremble = ctx.createGain(); tremble.gain.value = 5; tr.connect(tremble); tr.start();
+  // frottement de la roue : craquements de colophane
+  const col = ctx.createBufferSource(); col.buffer = tamponColophane(ctx); col.loop = true;
+  const colG = ctx.createGain(); colG.gain.value = 0.012; col.connect(filtre("bandpass", 3400, 0.9)).connect(colG).connect(maitre); col.start();
+  const roueC = ctx.createGain(); roueC.gain.value = 0.006; roue.connect(roueC).connect(colG.gain);
+  // la fatigue : une corde dissonante dont le volume suit la peine de la machine
+  const fatigueBus = ctx.createGain(); fatigueBus.gain.value = 0; fatigueBus.connect(cordes);
+  // le chien
+  const chienBus = ctx.createGain(); chienBus.gain.value = 0.35; chienBus.connect(filtre("bandpass", 1100, 1.6)).connect(maitre);
+  Object.assign(son, { maitre, sortie: comp, caisse, chant, bourdons, accent, roue, tremble, fatigueBus, chienBus });
+  // bourdon (qui dérive lentement), mouche dédoublée qui bat, corde de fatigue
+  const t = ctx.currentTime;
+  son.bourdon = lancer(P.bourdon, bourdons, 0.6, t, 1.5);
+  son.mouche = lancer(P.mouche, bourdons, 0.32, t, 1.5);
+  son.mouche2 = lancer(P.mouche, bourdons, 0.28, t, 1.8, 6);
+  son.fatigue = lancer(P.bourdon + 13, fatigueBus, 1, t, 0.5);
+  son.derive = ctx.createGain(); son.derive.gain.value = 12; lfo(0.05, 1, son.derive.gain); son.derive.connect(son.bourdon.src.detune);
+}
+
+function basculerSon(actif) {
+  if (!son.ctx) construireVielle();
+  son.actif = actif; son.evenement = null;
+  const t = son.ctx.currentTime;
+  if (actif) son.ctx.resume();
+  son.maitre.gain.cancelScheduledValues(t);
+  son.maitre.gain.setTargetAtTime(actif ? 0.62 : 0, t, actif ? 1.2 : 0.2);     // le son entre lentement
+}
+
+// Au passage de l'autre côté, les bourdons sont remplacés en fondu enchaîné, lentement.
+function profilSon(signe) {
+  const cle = signe > 0 ? "+" : "-";
+  if (!son.ctx || son.profil === cle) { son.profil = cle; return; }
+  son.profil = cle;
+  const P = PROFILS[cle], t = son.ctx.currentTime;
+  for (const k of ["bourdon", "mouche", "mouche2", "fatigue"]) eteindre(son[k], t, 1.2);
+  son.bourdon = lancer(P.bourdon, son.bourdons, 0.6, t, 1.2);
+  son.mouche = lancer(P.mouche, son.bourdons, 0.32, t, 1.2);
+  son.mouche2 = lancer(P.mouche, son.bourdons, 0.28, t, 1.4, 6);
+  son.fatigue = lancer(P.bourdon + (signe > 0 ? 13 : 18), son.fatigueBus, 1, t, 1.2);
+  son.derive.connect(son.bourdon.src.detune);
+  son.caisse.frequency.setTargetAtTime(P.coupure, t, 2);
+  son.roue.frequency.setTargetAtTime(P.roue, t, 2);
+}
+
+// La fatigue de la machine s'entend : la corde dissonante monte avec le rapport calcul / écoute.
+function fatigueSon(rapport) {
+  if (!son.ctx || !son.actif) return;
+  son.fatigueBus.gain.setTargetAtTime(0.35 * Math.min(1, Math.sqrt(Math.max(0, rapport))), son.ctx.currentTime, 1.5);
+}
+
+// Une note : comme sur le clavier d'une vielle, la touche change la note sans glissé, en un fondu bref (environ 60 ms).
+// Un ornement frappe d'abord le degré au-dessus pendant 150 ms ; une doublure fait entrer lentement la tierce.
+function noteSon(midi, double, orn, duree) {
+  if (!son.ctx || !son.actif) return;
+  const t = son.ctx.currentTime, ancienne = son.voix;
+  if (orn != null) {
+    const o = lancer(orn, son.chant, 1, t, 0.015); eteindre(o, t + 0.15, 0.03);
+    son.voix = lancer(midi, son.chant, 1, t + 0.15, 0.03);
+  } else son.voix = lancer(midi, son.chant, 1, t, 0.03);
+  eteindre(ancienne, t + 0.01, 0.035);
+  eteindre(son.double, t, 0.08);
+  son.double = null;
+  if (double != null) {
+    son.double = lancer(double, son.chant, 0.45, t + 0.05, 0.15);
+    son.double.g.gain.setTargetAtTime(0, t + 0.7 * duree, 0.3);
+  }
+  son.accent.gain.cancelScheduledValues(t);
+  son.accent.gain.setTargetAtTime(1.15, t, 0.02);
+  son.accent.gain.setTargetAtTime(1, t + 0.06, 0.2);
+}
+
+// Le chien claque tant que le Kp dépasse 5 : des coups lents, calés sur l'horloge commune (un coup tous les « periode »
+// secondes, comptées depuis 1970), programmés un peu à l'avance : tous les visiteurs l'entendent au même instant.
+function chienSon(kp, periode) {
+  if (!son.ctx || !son.actif) return;
+  const t = son.ctx.currentTime, ecart = Date.now() / 1000 - t;
+  if (kp < 5) { son.prochainChien = 0; return; }
+  if (son.prochainChien < t) son.prochainChien = Math.ceil((t + ecart + 0.05) / periode) * periode - ecart;
+  const midi = PROFILS[son.profil].bourdon + 12;
+  while (son.prochainChien < t + 0.5) {
+    const src = son.ctx.createBufferSource(); src.buffer = chien(midi); src.connect(son.chienBus); src.start(son.prochainChien);
+    son.prochainChien += periode;
+  }
+}
+</script>
+<script>
+"use strict";
+/* [AUDIT] BLOC 3 · LE TABLEAU : TRIANGLE 3-ADIQUE AU PROCÉDÉ SIMPLEXE (canvas)
+   Un entier est placé par ses treize derniers chiffres en base 3 : chaque chiffre choisit l'une des trois chambres,
+   coupées aux pieds des céviennes du point de fuite (0,23 ; 0,515 ; 0,255). Les chambres tournent d'au plus 16°
+   (premier niveau) et 24° (suivants), angles multipliés par une dislocation qui croît avec la taille des nombres et
+   le vent. Seuls les premiers brûlent (flambettes sans pesanteur, une seule chaleur) ; les multiples de 3 tombent en
+   éclats tordus vers le coin du zéro ; au passage dans les négatifs, le point de fuite passe en miroir et la flamme
+   se refroidit. Toute la figure est tordue autour du point de fuite ; son halo est tissé de fils d'un demi-pixel
+   accumulés dans une toile à pleine résolution (échos de la figure, bras enroulés vers les angles des derniers
+   premiers, poussière, arêtes du solide). Tout ce qui s'accumule suit l'horloge commune, non les trames : les traces
+   sont redessinées à partir des notes datées (redessinerTraces), le halo est tissé par pas communs de 1/60 s dans deux
+   toiles qui se relaient chaque demi-minute. Chromation : la nuit des Légendes rustiques tirée par la graine de l'heure, tenue par la tension du Berry.
+   [AUDIT:LIMITE] Écart UI-01 déclaré : le tableau est nocturne, comme le procédé ; la page autour reste claire. */
+
+const POIDS = [0.23, 0.515, 0.255];
+const NIVEAUX = 13, M3 = 1594323, M3B = 1594323n, DEG = Math.PI / 180;
+const NUITS = ["la Grand'Bête", "le meneu' de loups", "le moine des étangs", "les fades", "les flambettes", "les laveuses de nuit", "les morts qui reviennent"];
+// Cinq couleurs par nuit (teinte, saturation, luminosité) : sol, lune, image, brume, flamme.
+const BASES_NUITS = {
+  "la Grand'Bête": { sol: [250, 18, 5], lune: [215, 14, 78], image: [220, 9, 86], brume: [235, 10, 30], flamme: [28, 90, 56] },
+  "le meneu' de loups": { sol: [210, 20, 6], lune: [200, 18, 74], image: [205, 8, 85], brume: [210, 12, 34], flamme: [44, 88, 58] },
+  "le moine des étangs": { sol: [190, 22, 6], lune: [180, 16, 72], image: [190, 10, 84], brume: [185, 14, 32], flamme: [60, 80, 60] },
+  "les fades": { sol: [270, 14, 7], lune: [250, 20, 80], image: [260, 8, 88], brume: [255, 12, 38], flamme: [35, 85, 62] },
+  "les flambettes": { sol: [230, 16, 5], lune: [220, 12, 70], image: [225, 6, 82], brume: [228, 10, 28], flamme: [22, 95, 55] },
+  "les laveuses de nuit": { sol: [205, 12, 8], lune: [195, 10, 82], image: [200, 3, 90], brume: [200, 6, 40], flamme: [50, 75, 60] },
+  "les morts qui reviennent": { sol: [220, 3, 4], lune: [210, 6, 76], image: [210, 2, 86], brume: [215, 3, 30], flamme: [68, 70, 58] },
+};
+const COULEURS = ["sol", "lune", "image", "brume", "flamme"];
+// La brume des mille tirages : les mille épreuves du procédé simplexe (2 décembre 2026), fondues en une seule image
+// (leur moyenne, texturée par leur maximum), 512 pixels en gris. Constante du fichier, aucune lecture extérieure.
+const BRUME_MILLE = "data:image/jpeg;base64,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";
+const toile = $("#toile");
+const dessin = { cote: 0, dpr: 1, tri: null, brume: null, memoire: null, grain: null, courant: null, flambettes: [], pal: null, cible: null, graine: -1, nuit: "",
+  vortex: null, rayon: 1, tau: 0, signe: 1, fibres: null, fibresAmorce: 0, spire: 0, phase: 0, spirale: [], mille: null, voile: null, tour: 0, masses: [], solide: null, solidePrec: null, melange: 1, aretes: [] };
+
+const hsl = ([h, s, l], a = 1) => `hsla(${h.toFixed(1)},${s.toFixed(1)}%,${l.toFixed(1)}%,${a.toFixed(3)})`;
+function hache(a, b) {
+  let h = Math.imul((a | 0) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(((b | 0) + 0x632BE5AB) | 0, 0xC2B2AE35);
+  h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12;
+  return (h >>> 0) / 4294967296;
+}
+
+// La chromation : même tirage de nuit que Simplexe I (premier tirage de mulberry32 amorcé par graine × 31), puis les
+// cinq couleurs varient un peu avant que la tension du Berry ne les ramène : une nuit lourde et presque sans
+// couleur, une seule chaleur (la flamme, entre 20° et 70°), tout le reste froid ou gris, l'image claire.
+function chromation(graine) {
+  const r = mulberry32(graine * 31), nom = NUITS[Math.floor(r() * NUITS.length)], base = BASES_NUITS[nom];
+  const varier = (c, dh, ds, dl) => [c[0] + (r() * 2 - 1) * dh, c[1] + (r() * 2 - 1) * ds, c[2] + (r() * 2 - 1) * dl];
+  const p = { sol: varier(base.sol, 12, 5, 2), lune: varier(base.lune, 12, 6, 4), image: varier(base.image, 12, 4, 3), brume: varier(base.brume, 12, 5, 4), flamme: varier(base.flamme, 10, 6, 4) };
+  for (const k of ["sol", "lune", "image", "brume"]) {
+    p[k][0] = ((p[k][0] % 360) + 360) % 360;
+    if (p[k][0] < 170 || p[k][0] > 285) p[k][1] = Math.min(p[k][1], 8);
+    p[k][1] = borner(p[k][1], 0, 30);
+  }
+  p.sol[1] = Math.min(p.sol[1], 22); p.sol[2] = borner(p.sol[2], 3, 9);
+  p.image[2] = borner(p.image[2], 80, 92);
+  p.flamme[0] = borner(p.flamme[0], 20, 70); p.flamme[1] = borner(p.flamme[1], 65, 98); p.flamme[2] = borner(p.flamme[2], 50, 66);
+  return { nom, p };
+}
+// La graine de l'heure du logiciel (chaîne héritée de l'aperçu, gardée telle quelle : elle fixe la suite des nuits).
+const graineHeure = (h) => empreinte("heure simulée|" + h);
+const CHROMATIONS = new Map();
+function chromationHeure(h) {
+  if (!CHROMATIONS.has(h)) { CHROMATIONS.set(h, chromation(graineHeure(h))); if (CHROMATIONS.size > 8) CHROMATIONS.delete(CHROMATIONS.keys().next().value); }
+  return CHROMATIONS.get(h);
+}
+// La palette de l'instant T : les couleurs glissent de la nuit de l'heure précédente à celle de l'heure, en un peu plus
+// d'une seconde (constante 1,2 s), comme dans l'aperçu ; calculée à partir de T seul, elle est la même pour tous.
+function paletteA(T) {
+  const h = Math.floor(T), c = chromationHeure(h);
+  if (h <= 0) return { nom: c.nom, p: Object.fromEntries(COULEURS.map((k) => [k, [...c.p[k]]])) };
+  const avant = chromationHeure(h - 1).p, f = 1 - Math.exp(-((T - h) / LOGICIEL.horloge * 3600) / 1.2);
+  return { nom: c.nom, p: Object.fromEntries(COULEURS.map((k) => [k, [0, 1, 2].map((j) => avant[k][j] + (c.p[k][j] - avant[k][j]) * f)])) };
+}
+function majPalette() {
+  const T = etat.miseEnPlace ? etat.miseEnPlace.Tfin : etat.T, r = paletteA(T);   // pendant la mise en place, la nuit présente
+  dessin.pal = r.p; dessin.nuit = r.nom; dessin.graine = graineHeure(Math.floor(T));
+}
+// Dans les négatifs, la flamme se refroidit : elle prend la teinte de la lune.
+const froide = (pal) => [pal.lune[0], 38, 74];
+
+const melange = (P, Q, a, b) => [(a * P[0] + b * Q[0]) / (a + b), (a * P[1] + b * Q[1]) / (a + b)];
+const centre = (T) => [(T[0][0] + T[1][0] + T[2][0]) / 3, (T[0][1] + T[1][1] + T[2][1]) / 3];
+function sousTriangle([A, B, C], c, [wa, wb, wc]) {
+  const ab = melange(A, B, wa, wb), ac = melange(A, C, wa, wc), bc = melange(B, C, wb, wc);
+  return c === 0 ? [A, ab, ac] : c === 1 ? [ab, B, bc] : [ac, bc, C];
+}
+function tourner(T, ang) {
+  const [cx, cy] = centre(T), co = Math.cos(ang), si = Math.sin(ang);
+  return T.map(([x, y]) => [cx + (x - cx) * co - (y - cy) * si, cy + (x - cx) * si + (y - cy) * co]);
+}
+// Les chambres emboîtées d'un entier (par son résidu modulo 3^13), de la plus grande à la plus petite.
+// L'angle de chaque chambre ne dépend que de son adresse : deux nombres de la même chambre tournent ensemble.
+function chaine(r, poids, dislo, profondeur = NIVEAUX) {
+  let T = dessin.tri, prefixe = 0, puiss = 1;
+  const out = [];
+  for (let i = 0; i < profondeur; i++) {
+    const c = r % 3; r = (r - c) / 3; prefixe += c * puiss; puiss *= 3;
+    T = sousTriangle(T, c, poids);
+    const ang = (hache(i, prefixe) * 2 - 1) * (i === 0 ? 16 : 24) * DEG * dislo;
+    if (ang) T = tourner(T, ang);
+    out.push(T);
+  }
+  return out;
+}
+function val3(r) { if (r === 0) return NIVEAUX; let v = 0; while (r % 3 === 0) { r /= 3; v++; } return v; }
+const barycentre = ([A, B, C], [a, b, c]) => [(a * A[0] + b * B[0] + c * C[0]) / (a + b + c), (a * A[1] + b * B[1] + c * C[1]) / (a + b + c)];
+// La gravitation : un solide de Platon tourne lentement en trois dimensions au-dessus du triangle. Ses sommets, projetés,
+// sont des masses (plus lourdes au premier plan) qui attirent tous les points de la figure : sommets et côtés des
+// chambres, brume, braises, flambettes. Le solide est tiré par la graine de l'heure ; d'un solide à l'autre, les
+// masses de l'ancien s'allègent pendant que celles du nouveau s'alourdissent. Le solide ne se montre jamais
+// lui-même, sinon par ses arêtes, fils presque invisibles du halo : on ne le voit qu'à ce qu'il déforme.
+const PHI = (1 + Math.sqrt(5)) / 2, IPHI = 1 / PHI;
+const SOLIDES = (() => {
+  const pm = [1, -1], l = [];
+  const cube = []; for (const a of pm) for (const b of pm) for (const c of pm) cube.push([a, b, c]);
+  const tetra = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  const octa = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const ico = []; for (const a of pm) for (const b of pm) ico.push([0, a, b * PHI], [a, b * PHI, 0], [a * PHI, 0, b]);
+  const dode = [...cube]; for (const a of pm) for (const b of pm) dode.push([0, a * IPHI, b * PHI], [a * IPHI, b * PHI, 0], [a * PHI, 0, b * IPHI]);
+  for (const [nom, v] of [["tétraèdre", tetra], ["cube", cube], ["octaèdre", octa], ["dodécaèdre", dode], ["icosaèdre", ico]]) {
+    const u = v.map(([x, y, z]) => { const n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; });
+    let dmin = Infinity; const ar = [];
+    for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) dmin = Math.min(dmin, Math.hypot(u[i][0] - u[j][0], u[i][1] - u[j][1], u[i][2] - u[j][2]));
+    for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) if (Math.hypot(u[i][0] - u[j][0], u[i][1] - u[j][1], u[i][2] - u[j][2]) < dmin * 1.01) ar.push([i, j]);
+    l.push({ nom, sommets: u, aretes: ar });
+  }
+  return l;
+})();
+function projeter(solide, a, b, P = dessin.vortex) {
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), R = dessin.rayon * 0.9;
+  return solide.sommets.map(([x, y, z]) => {
+    const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb;
+    return [P[0] + R * x1, P[1] + R * y1, z2];
+  });
+}
+// Les masses de l'instant T : le solide de l'heure tourne d'un tour toutes les deux heures du logiciel (près de 5 min au
+// présent) ; au changement d'heure, il prend la place du précédent en trois secondes. Calculées à partir de T seul.
+function massesA(T, P) {
+  const h = Math.floor(T), i = graineHeure(h) % SOLIDES.length, ip = graineHeure(h - 1) % SOLIDES.length;
+  const melange = h <= 0 || i === ip ? 1 : Math.min(1, (T - h) / LOGICIEL.horloge * 3600 / 3);
+  const a = T * Math.PI, b = 0.6 + 0.35 * Math.sin(T * 0.37), masses = [], aretes = [];
+  for (const [k, poids] of [[i, melange], [ip, 1 - melange]]) {
+    if (poids <= 0) continue;
+    const S = SOLIDES[k], pts = projeter(S, a, b, P);
+    for (const [x, y, z] of pts) masses.push([x, y, poids * (4 / S.sommets.length) * (0.55 + 0.45 * z)]);
+    for (const [p, q] of S.aretes) aretes.push([pts[p], pts[q], poids]);
+  }
+  return { masses, aretes, solide: i };
+}
+function majMasses() {
+  const m = massesA(etat.miseEnPlace ? etat.miseEnPlace.Tfin : etat.T, dessin.vortex);
+  dessin.masses = m.masses; dessin.aretes = m.aretes; dessin.solide = m.solide;
+}
+// Le déplacement vers chaque masse va comme r / (r² + ε²) : nul au loin, borné près de la masse, jamais au-delà d'elle.
+function graviter(x, y) {
+  const s = dessin.echelle, k = 0.0042 * s * s, e2 = (0.07 * s) * (0.07 * s);
+  let dx = 0, dy = 0;
+  for (const [mx, my, m] of dessin.masses) {
+    const rx = mx - x, ry = my - y, d2 = rx * rx + ry * ry, f = k * m / (d2 + e2);
+    dx += rx * Math.min(f, 0.85); dy += ry * Math.min(f, 0.85);
+  }
+  return [x + dx, y + dy];
+}
+// La torsion : un tourbillon centré sur le point de fuite, fort près du centre, nul au loin (profil en cloche).
+// Les côtés sont redécoupés en seize segments avant d'être tordus : les droites deviennent des courbes.
+// Chaque point est d'abord attiré par les masses du solide, puis tordu.
+// La torsion est une spirale : l'angle croît avec la distance au centre (une spirale d'Archimède, comme celle où se
+// rangent les premiers), sous une enveloppe en cloche, et toute la spirale tourne vers l'angle du dernier premier sur
+// la spirale des premiers (phase). Les droites deviennent des bras ; à chaque premier, les bras pivotent.
+function tordre(x, y, tau = dessin.tau) {
+  [x, y] = graviter(x, y);
+  const P = dessin.vortex, dx = x - P[0], dy = y - P[1], R = dessin.rayon, d2 = dx * dx + dy * dy;
+  const k = tau / (dessin.tau || 1e-9);                                           // le halo exagère tout ensemble
+  const a = Math.exp(-d2 / (R * R)) * (tau + k * (dessin.spire * Math.sqrt(d2) / R + dessin.phase)), co = Math.cos(a), si = Math.sin(a);
+  return [P[0] + dx * co - dy * si, P[1] + dx * si + dy * co];
+}
+function cheminTordu(c, T, tau) {
+  c.beginPath();
+  for (let e = 0; e < 3; e++) {
+    const A = T[e], B = T[(e + 1) % 3];
+    for (let k = e ? 1 : 0; k <= 16; k++) {
+      const t = k / 16, [x, y] = tordre(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, tau);
+      if (!e && !k) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+  }
+  c.closePath();
+}
+
+function calque() { const c = document.createElement("canvas"); c.width = c.height = toile.width; return c; }
+// Grain argentique fractal : trois octaves de bruit de valeurs, tirées une fois pour toutes. Le grain est doux : des
+// gris continus autour du gris moyen (neutre en incrustation), sans octave au pixel près, qui grouillait à l'agrandissement.
+function fabriquerGrain() {
+  const t = 192, c = document.createElement("canvas"); c.width = c.height = t;
+  const k = c.getContext("2d"), img = k.createImageData(t, t), al = mulberry32(1913);
+  const octave = (pas) => { const n = Math.ceil(t / pas) + 1, g = Array.from({ length: n * n }, () => al());
+    return (x, y) => { const i = Math.floor(x / pas), j = Math.floor(y / pas), fx = x / pas - i, fy = y / pas - j, v = (a, b) => g[(b % n) * n + (a % n)];
+      return (v(i, j) * (1 - fx) + v(i + 1, j) * fx) * (1 - fy) + (v(i, j + 1) * (1 - fx) + v(i + 1, j + 1) * fx) * fy; }; };
+  const o = [octave(2), octave(6), octave(18)];
+  for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) {
+    const v = 0.45 * o[0](x, y) + 0.35 * o[1](x, y) + 0.2 * o[2](x, y), i = 4 * (y * t + x);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(128 + 255 * borner(1.6 * (v - 0.5), -0.5, 0.5)); img.data[i + 3] = 255;
+  }
+  k.putImageData(img, 0, 0);
+  return c;
+}
+
+// Format entier : la surface est un carré un peu plus grand que le plus grand côté de l'écran, centré ; la figure est
+// réglée sur les quatre cinquièmes du plus petit côté (la torsion et le halo l'élargissent). Quand l'appareil tourne, la surface ne change pas : rien n'est refait, l'image pivote
+// avec l'écran. La surface interne est plafonnée à 1 250 pixels de côté et agrandie à l'écran : sur les grands écrans,
+// le dessin reste fluide au prix d'un léger flou, accordé à la brume.
+function preparerToile(force = true) {
+  const vw = window.innerWidth, vh = window.innerHeight, cote = Math.ceil(Math.max(vw, vh) * 1.08);
+  if (!force && dessin.brume && Math.abs(dessin.cote - cote) < 3) return false;
+  dessin.cote = cote; dessin.dpr = Math.min(1.5, window.devicePixelRatio || 1, 1250 / cote);   // au plus 1 250 pixels de côté, agrandis
+  toile.width = toile.height = Math.round(cote * dessin.dpr);
+  toile.style.width = toile.style.height = cote + "px";
+  const s = toile.width, e = Math.min(vw, vh) * dessin.dpr * 0.8, m = e * 0.08, h = (e - 2 * m) * Math.sqrt(3) / 2, cx = s / 2, cy = s / 2, haut = cy - h / 2 + e * 0.02;
+  dessin.echelle = e;
+  const rot = -20 * DEG, pivoter = ([x, y]) => [cx + (x - cx) * Math.cos(rot) - (y - cy) * Math.sin(rot), cy + (x - cx) * Math.sin(rot) + (y - cy) * Math.cos(rot)];
+  dessin.tri = [[cx, haut], [cx - e / 2 + m, haut + h], [cx + e / 2 - m, haut + h]].map(pivoter);
+  dessin.brume = calque(); dessin.memoire = calque(); dessin.courant = null; dessin.flambettes = [];
+  dessin.vortex = barycentre(dessin.tri, POIDS); dessin.rayon = e * 0.42;
+  dessin.fibres = [calque(), calque()]; dessin.fibresAmorce = 0; dessin.tic = null; dessin.epoques = [null, null]; dessin.pasTraces = null;
+  if (!dessin.grain) dessin.grain = fabriquerGrain();
+  if (!dessin.mille) { const im = new Image(); im.src = BRUME_MILLE; dessin.mille = im; }
+  dessin.voile = document.createElement("canvas"); dessin.voile.width = dessin.voile.height = Math.round(s / 2);
+  return true;
+}
+
+// Un triangle de l'image source porté sur un triangle déformé (application affine), découpé au plus juste.
+function triangleTexture(c, img, S0, S1, S2, D0, D1, D2, q) {
+  const [x0, y0] = S0, [x1, y1] = S1, [x2, y2] = S2, [u0, v0] = D0, [u1, v1] = D1, [u2, v2] = D2;
+  const den = x0 * (y2 - y1) - x1 * y2 + x2 * y1 + (x1 - x2) * y0;
+  if (Math.abs(den) < 1e-9) return;
+  const a = -(y0 * (u2 - u1) - y1 * u2 + y2 * u1 + (y1 - y2) * u0) / den, b = (x0 * (u2 - u1) - x1 * u2 + x2 * u1 + (x1 - x2) * u0) / den;
+  const e = (x0 * (y2 * u1 - y1 * u2) + y0 * (x1 * u2 - x2 * u1) + (x2 * y1 - x1 * y2) * u0) / den;
+  const cc = -(y0 * (v2 - v1) - y1 * v2 + y2 * v1 + (y1 - y2) * v0) / den, d = (x0 * (v2 - v1) - x1 * v2 + x2 * v1 + (x1 - x2) * v0) / den;
+  const f = (x0 * (y2 * v1 - y1 * v2) + y0 * (x1 * v2 - x2 * v1) + (x2 * y1 - x1 * y2) * v0) / den;
+  c.save(); c.setTransform(q, 0, 0, q, 0, 0);
+  const gx = (D0[0] + D1[0] + D2[0]) / 3, gy = (D0[1] + D1[1] + D2[1]) / 3, g = 1.04;   // léger débord contre les joints
+  c.beginPath(); c.moveTo(gx + (u0 - gx) * g, gy + (v0 - gy) * g); c.lineTo(gx + (u1 - gx) * g, gy + (v1 - gy) * g); c.lineTo(gx + (u2 - gx) * g, gy + (v2 - gy) * g); c.closePath(); c.clip();
+  c.transform(a, cc, b, d, e, f); c.drawImage(img, 0, 0); c.restore();
+}
+// La brume déformée : l'image des mille tirages est tendue sur une grille de 12 × 12 autour du point de fuite, tournée
+// d'un angle tiré par la graine de l'heure, et chaque nœud de la grille passe par la gravitation du solide puis par
+// la torsion, puis teintée par la lune. Elle est refaite une trame sur quatre, à demi-résolution : le flou de
+// l'agrandissement l'adoucit.
+function deformerMille() {
+  const img = dessin.mille; if (!img || !img.complete || !img.naturalWidth) return false;
+  const v = dessin.voile, cv = v.getContext("2d"), s = toile.width, q = v.width / s, n = 12, L = dessin.echelle * 0.95, W = img.naturalWidth;
+  const P = dessin.vortex, th = hache(dessin.graine, 41) * 2 * Math.PI, co = Math.cos(th), si = Math.sin(th);
+  const noeud = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const bx = (i / n - 0.5) * L, by = (j / n - 0.5) * L;
+    noeud.push(tordre(P[0] + bx * co - by * si, P[1] + bx * si + by * co));
+  }
+  cv.setTransform(1, 0, 0, 1, 0, 0); cv.fillStyle = "#000"; cv.fillRect(0, 0, v.width, v.height);   // fond noir : la teinte ne déborde pas de la grille
+  const src = (i, j) => [i / n * W, j / n * W], dst = (i, j) => noeud[j * (n + 1) + i];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    triangleTexture(cv, img, src(i, j), src(i + 1, j), src(i, j + 1), dst(i, j), dst(i + 1, j), dst(i, j + 1), q);
+    triangleTexture(cv, img, src(i + 1, j), src(i + 1, j + 1), src(i, j + 1), dst(i + 1, j), dst(i + 1, j + 1), dst(i, j + 1), q);
+  }
+  // fondu circulaire : aucun bord de la grille ne doit se voir
+  const m = cv.createRadialGradient(P[0] * q, P[1] * q, L * q * 0.3, P[0] * q, P[1] * q, L * q * 0.62);
+  m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
+  cv.setTransform(1, 0, 0, 1, 0, 0);
+  cv.globalCompositeOperation = "multiply"; cv.fillStyle = hsl((dessin.pal || chromation(0).p).lune); cv.fillRect(0, 0, v.width, v.height);   // teinte de la lune
+  cv.globalCompositeOperation = "destination-in"; cv.fillStyle = m; cv.fillRect(0, 0, v.width, v.height);
+  cv.globalCompositeOperation = "source-over";
+  return true;
+}
+
+function craie(c, T, style, g) {
+  const u = dessin.dpr;
+  c.save(); c.strokeStyle = style; c.lineWidth = 1.1 * u; c.lineJoin = "round";
+  c.setLineDash([(6 + 12 * hache(g, 1)) * u, (2 + 8 * hache(g, 2)) * u, (3 + 7 * hache(g, 3)) * u, (4 + 10 * hache(g, 4)) * u]);
+  c.lineDashOffset = 24 * hache(g, 5) * u;
+  cheminTordu(c, T, dessin.tau); c.stroke();
+  c.restore();
+}
+// La brume est tordue par trois couches de déplacement, comme dans le procédé.
+function torsion(x, y) {
+  const s = dessin.echelle, a = x / s, b = y / s;
+  return [(Math.sin(b * 9.1 + 1.3) + 0.5 * Math.sin(b * 23.7 + a * 5.1) + 0.25 * Math.sin(a * 61 + b * 47)) * s * 0.008,
+          (Math.sin(a * 8.3 + 0.7) + 0.5 * Math.sin(a * 19.9 + b * 7.3) + 0.25 * Math.sin(b * 57 + a * 43)) * s * 0.008];
+}
+// Un éclat : plus le nombre est divisible par une grande puissance de 3, plus l'éclat est grand et sombre.
+function eclat(c, x, y, v, r, pal) {
+  const u = dessin.dpr, t = (1.2 + 0.9 * Math.min(v, 6)) * u, [dx, dy] = torsion(x, y);
+  c.fillStyle = hsl(pal.brume, 0.10 + 0.035 * Math.min(v, 6));
+  c.beginPath();
+  for (let k = 0; k < 4; k++) {
+    const a = hache(r, k) * 2 * Math.PI, l = t * (0.35 + hache(k + 11, r));
+    const px = x + dx + Math.cos(a) * l, py = y + dy + Math.sin(a) * l * 0.55;
+    if (k) c.lineTo(px, py); else c.moveTo(px, py);
+  }
+  c.closePath(); c.fill();
+}
+function nouvelleFlambette(x, y, g, neg) {
+  const a = hache(g, 7) * 2 * Math.PI, v = (5 + 16 * hache(g, 8)) * dessin.dpr;
+  return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: hache(g, 9) * 6.283, spin: (hache(g, 10) - 0.5) * 1.4,
+    taille: (3 + 5 * hache(g, 11)) * dessin.dpr, vie: 0, duree: 2.5 + 3.5 * hache(g, 12), neg };
+}
+// Une flambette est un petit triangle de Sierpiński (trois triangles), sans pesanteur.
+function dessinerFlambette(c, f, pal) {
+  const a = Math.sin(Math.PI * f.vie / f.duree), coul = f.neg ? froide(pal) : pal.flamme;
+  const tri = (t) => { c.beginPath(); for (let k = 0; k < 3; k++) { const an = f.rot + k * 2.0944; const px = f.x + Math.cos(an) * t, py = f.y + Math.sin(an) * t; if (k) c.lineTo(px, py); else c.moveTo(px, py); } c.closePath(); c.fill(); };
+  c.fillStyle = hsl(coul, 0.035 * a); tri(f.taille * 2.2);
+  c.fillStyle = hsl(coul, 0.55 * a);
+  for (let k = 0; k < 3; k++) {
+    const an = f.rot + k * 2.0944, ox = Math.cos(an) * f.taille * 0.5, oy = Math.sin(an) * f.taille * 0.5;
+    f.x += ox; f.y += oy; tri(f.taille * 0.5); f.x -= ox; f.y -= oy;
+  }
+}
+
+// Les traces : chaque note posée laisse une trace datée, la mémoire de son premier (sa quatrième chambre en craie, son
+// point) et la brume de ses entiers franchis, qui paraissent peu à peu au fil de la note (la note suivante achève le
+// dépôt). Les deux calques sont redessinés à chaque pas de l'horloge commune (quinze par seconde, le pas de l'aperçu à
+// soixante images par seconde), avec l'effacement voulu : 0,16 % par pas pour la mémoire, 2,4 % pour la brume. Calculé
+// ainsi, l'effacement va jusqu'au bout (un calque effacé pas à pas sur 8 bits se fige sur un reste qui ne s'efface
+// jamais : 0,16 % n'y retire rien) et ne dépend ni des trames ni de la durée de la visite.
+const versChemin = (p) => ({ beginPath() {}, moveTo: (x, y) => p.moveTo(x, y), lineTo: (x, y) => p.lineTo(x, y), closePath: () => p.closePath() });
+function craieChemin(c, chemin, style, g) {
+  const u = dessin.dpr;
+  c.save(); c.strokeStyle = style; c.lineWidth = 1.1 * u; c.lineJoin = "round";
+  c.setLineDash([(6 + 12 * hache(g, 1)) * u, (2 + 8 * hache(g, 2)) * u, (3 + 7 * hache(g, 3)) * u, (4 + 10 * hache(g, 4)) * u]);
+  c.lineDashOffset = 24 * hache(g, 5) * u;
+  c.stroke(chemin);
+  c.restore();
+}
+function redessinerTraces(t) {
+  if (t === null || t === undefined) return;
+  const pas = Math.floor(t * 15 / 1000); if (pas === dessin.pasTraces) return; dessin.pasTraces = pas;
+  const cm = dessin.memoire.getContext("2d"), cb = dessin.brume.getContext("2d"), s = dessin.memoire.width, u = dessin.dpr;
+  cm.clearRect(0, 0, s, s); cb.clearRect(0, 0, s, s);
+  for (const r of dessin.traces) {
+    const age = pas - Math.floor(r.instant * 15 / 1000); if (age < 0) continue;
+    const fm = Math.pow(1 - 0.0016, age);
+    if (fm > 0.012) {
+      cm.globalAlpha = fm; craieChemin(cm, r.chemin, r.craie, r.g);
+      cm.fillStyle = r.feu; cm.beginPath(); cm.arc(r.point[0], r.point[1], 0.9 * u, 0, 2 * Math.PI); cm.fill();
+    }
+    if (Math.min(r.fin, r.instant + r.duree) < t - 10000) continue;
+    const nP = r.passage.length;
+    for (let i = 0; i < nP; i++) {
+      const td = Math.min(r.instant + (i / nP) * r.duree, r.fin); if (td > t) break;
+      const fb = Math.pow(1 - 0.024, pas - Math.floor(td * 15 / 1000)); if (fb < 0.04) continue;
+      const [x, y, v, rr] = r.passage[i]; cb.globalAlpha = fb;
+      if (v >= 1) eclat(cb, x, y, v, rr, r); else { cb.fillStyle = r.lune; cb.fillRect(x - 0.6 * u, y - 0.6 * u, 1.2 * u, 1.2 * u); }
+    }
+  }
+  cm.globalAlpha = 1; cb.globalAlpha = 1;
+}
+
+// La note vient du moteur de GitHub (noteDuMoteur, bloc 4) : signe, chiffres, d, r0, angle, vent, instant. Le vent qui
+// disloque la figure est celui de la note.
+function poserNote(note) {
+  const neg = note.signe < 0, poids = neg ? [POIDS[2], POIDS[1], POIDS[0]] : POIDS, pal = paletteA(tempsDe(note.instant)).p;
+  const chiffres = note.chiffres;
+  const dislo = (0.25 + 0.75 * Math.min(1.6, Math.log10(chiffres) / 2)) * (0.75 + 0.5 * (borner(note.vent, 280, 780) - 280) / 500);
+  // La géométrie de la note (entiers franchis, chambres, premier) est tordue par l'état de la figure à l'instant de la
+  // note tel qu'il est une fois atteint : la torsion, le tourbillon, la spirale et les masses vers lesquels tend
+  // l'affichage. La figure vivante garde son lissage ; la mémoire, elle, ne dépend que de la note et de l'instant.
+  const garde = { tau: dessin.tau, spire: dessin.spire, phase: dessin.phase, vortex: dessin.vortex, masses: dessin.masses };
+  const V = barycentre(dessin.tri, poids);
+  Object.assign(dessin, { vortex: V, masses: massesA(tempsDe(note.instant), V).masses, spire: (neg ? -1 : 1) * 0.9,
+    phase: 0.4 * ((note.theta ?? Math.PI) - Math.PI), tau: (neg ? -1 : 1) * (0.45 + 0.35 * Math.min(1.3, dislo)) * (0.85 + 0.15 * Math.sin(note.instant / 1000 * 2 * Math.PI / 11)) });
+  // Les entiers franchis sont placés tout de suite, mais ne paraissent que peu à peu, au fil de la note : le flot coule.
+  const d = note.d, n = Math.min(d, 36), passage = [];
+  for (let i = 0; i < n; i++) {
+    const r = (note.r0 + Math.floor(i * d / n)) % M3;
+    passage.push([...tordre(...centre(chaine(r, poids, dislo, 8)[7])), val3(r), r]);
+  }
+  const rp = (note.r0 + d) % M3, ch = chaine(rp, poids, dislo), [x, y] = tordre(...centre(ch[NIVEAUX - 1]));
+  dessin.signe = neg ? -1 : 1;
+  const chemin = new Path2D(); cheminTordu(versChemin(chemin), ch[4], dessin.tau);
+  Object.assign(dessin, garde);
+  const traces = dessin.traces, prec = traces[traces.length - 1];
+  if (prec && prec.fin > note.instant) prec.fin = note.instant;
+  traces.push({ instant: note.instant, duree: note.dureeMs, fin: Infinity, chemin, g: rp, craie: hsl(pal.image, 0.09),
+    feu: hsl(neg ? froide(pal) : pal.flamme, 0.3), point: [x, y], passage, brume: [...pal.brume], lune: hsl(pal.lune, 0.10) });
+  while (traces.length > 2 && traces[0].instant < note.instant - 200000) traces.shift();
+  dessin.courant = { ch, x, y, passage, poses: 0, poids, g: rp, theta: note.theta }; dessin.dislo = dislo; dessin.poids = poids;
+  if (note.theta !== undefined) { dessin.spirale.push([note.theta, neg]); if (dessin.spirale.length > 144) dessin.spirale.shift(); }
+  if (dessin.flambettes.length < 90) dessin.flambettes.push(nouvelleFlambette(x, y, rp, neg));
+}
+
+// Le halo en fibres. Trois sortes de fils, tous passés par la gravitation du solide et la torsion :
+// - un écho de la figure, plus ou moins tordu, au trait le plus fin ;
+// - les bras : des fils partis près du centre du tourbillon dans la direction d'un des 144 derniers premiers (son angle
+//   sur la spirale des premiers), enroulés en spirale puis tordus ; un léger ondoiement les rend soyeux, et leurs
+//   fils accumulés dessinent les bras d'une galaxie, là où les premiers sont tombés ;
+// - la poussière : des points d'un demi-pixel semés le long des bras ; et, une trame sur deux, les arêtes du solide.
+// Les 144 derniers premiers sont posés ensuite, nets, sur l'image elle-même : des étoiles d'un pixel.
+// Tout le hasard vient de hache() et d'un compteur de trames : aucun tirage n'est fait au moment du dessin.
+// Les opacités sont faibles parce que les fils s'additionnent : un fil retracé au même endroit monte jusqu'à environ
+// vingt fois (écho) ou soixante fois (arêtes) son opacité avant que l'effacement ne l'équilibre.
+function halo(c, figure, pal, u) {
+  const P = dessin.vortex, R = dessin.rayon, s = dessin.fibres[0].width, ctx = dessin.fibres.map((F) => F.getContext("2d"));
+  const t = Math.floor(Date.now() * 60 / 1000), spi = dessin.spirale, ns = spi.length;
+  // L'âge épaissit le halo : les fils vivent plus longtemps (effacement plus lent), sont plus nombreux et vont plus
+  // loin du centre ; leur opacité baisse d'autant, pour que le halo s'épaississe sans trop s'éclairer (sa lumière
+  // totale ne croît que de moitié par unité d'âge).
+  const A = Math.min(2.5, ageLogiciel(etat.T)), vie = 1 + 0.9 * A, nb = Math.round(16 * (1 + 0.6 * A));
+  const kA = (1 + 0.5 * A) / (vie * (1 + 0.6 * A)), large = 1.2 + 0.35 * A;
+  // L'effacement garde son pas (3,5 %) mais revient moins souvent : un pas plus petit resterait sans effet sur les
+  // fils les plus pâles, que l'arrondi des couleurs sur 8 bits figerait pour toujours.
+  // Les pas du halo sont ceux de l'horloge commune (1/60 s), non les trames : chaque pas tisse les mêmes fils pour tous.
+  // Deux toiles se relaient : la jeune reçoit les fils, la vieille, qui a cessé d'en recevoir, s'éteint sur une
+  // demi-minute puis repart vide. Ce qui s'efface pas à pas sur 8 bits se fige sur un reste ; la relève l'efface, si
+  // bien que le halo ne garde que la dernière minute et ne dépend pas de la durée de la visite. Au-delà de douze pas en
+  // retard (moins de cinq images par seconde), les plus anciens sont sautés.
+  const W = 1800, jeune = (x) => Math.floor(x / W) % 2, epoque = (j, x) => Math.floor((x - j * W) / (2 * W));
+  const tisser = (fc, k) => {
+    // l'écho de la figure : une torsion tirée entre une et six fois et demie celle de la figure ; plus l'écho est
+    // tordu, plus il est pâle, si bien que les échos se perdent en hachures sans former de bord
+    const g = 1 + (5.5 + 2 * A) * hache(k, 1);
+    fc.lineWidth = 0.5 * u; fc.strokeStyle = hsl(pal.lune, 0.03 * Math.exp(-(g - 1) / (1.4 + 0.5 * A)) * kA * (1 + 0.6 * A));
+    for (const T of figure) { cheminTordu(fc, T, dessin.tau * (1 + 0.15 * g)); fc.stroke(); }
+    // les bras : avant la torsion, chaque rayon est déjà enroulé de 1,8 radian par rayon de tourbillon, dans le sens de
+    // la spirale (inverse dans les négatifs), comme les bras de la spirale des premiers
+    const enroule = 2 * dessin.spire;
+    if (ns) for (let b = 0; b < nb; b++) {
+      const h1 = hache(k, 10 + b), h2 = hache(k, 40 + b), h3 = hache(k, 70 + b);
+      const i = Math.floor(ns * Math.sqrt(h1)) % ns, [th0, ng] = spi[i], age = (ns - 1 - i) / 144;
+      const r1 = R * (0.04 + (large - 0.2) * h2 * h2), r2 = Math.min(R * large, r1 + R * (0.12 + 0.45 * h3));
+      const rm = (r1 + r2) / 2 / R, eteint = 1 - borner((rm - 0.55 - 0.25 * A) / 0.6, 0, 1);   // les fils s'éteignent vers le large
+      const dth = (hache(k, 100 + b) - 0.5) * 0.09, ond = (hache(k, 130 + b) - 0.5) * 0.05, fr = 9 + 20 * hache(k, 160 + b);
+      fc.lineWidth = (0.3 + 0.35 * hache(k, 190 + b)) * (1 + 0.15 * A) * u;
+      fc.strokeStyle = hsl(ng ? froide(pal) : pal.lune, (0.05 + 0.07 * hache(k, 220 + b)) * (1 - 0.55 * age) * eteint * eteint * kA);
+      fc.beginPath();
+      for (let j = 0; j <= 24; j++) {
+        const r = r1 + (r2 - r1) * j / 24, a = th0 + dth + enroule * r / R + ond * Math.sin(fr * r / R + b);
+        const [x, y] = tordre(P[0] + r * Math.cos(a), P[1] + r * Math.sin(a));
+        if (j) fc.lineTo(x, y); else fc.moveTo(x, y);
+      }
+      fc.stroke();
+      // la poussière le long du bras
+      for (let d = 0; d < 3; d++) {
+        const r = r1 + (r2 - r1) * hache(k, 250 + 3 * b + d), a = th0 + dth + enroule * r / R + (hache(k, 400 + 3 * b + d) - 0.5) * 0.05;
+        const [x, y] = tordre(P[0] + r * Math.cos(a), P[1] + r * Math.sin(a));
+        fc.fillStyle = hsl(pal.lune, 0.35 * (1 - 0.6 * age) * eteint * Math.sqrt(kA)); fc.fillRect(x, y, 0.6 * u, 0.6 * u);
+      }
+    }
+    // le fantôme du solide, une trame sur deux
+    if (k % 2 === 0) {
+      fc.lineWidth = 0.45 * u;
+      for (const [A, B, poids] of dessin.aretes) {
+        fc.strokeStyle = hsl(pal.lune, (etat.attente ? 0.0025 : 0.006) * poids); fc.beginPath();
+        for (let j = 0; j <= 16; j++) { const v = j / 16, [x, y] = tordre(A[0] + (B[0] - A[0]) * v, A[1] + (B[1] - A[1]) * v); if (j) fc.lineTo(x, y); else fc.moveTo(x, y); }
+        fc.stroke();
+      }
+    }
+    };
+  let t0 = dessin.tic === null ? t : dessin.tic + 1;
+  if (t - t0 > 11) t0 = t - 11;
+  for (let x = t0; x <= t; x++) {
+    for (let j = 0; j < 2; j++) { const e = epoque(j, x); if (dessin.epoques[j] !== e) { dessin.epoques[j] = e; ctx[j].clearRect(0, 0, s, s); } }
+    // L'effacement garde son pas (3,5 %) mais revient moins souvent : un pas plus petit resterait sans effet sur les
+    // fils les plus pâles, que l'arrondi des couleurs sur 8 bits figerait.
+    if (x % Math.round(4 * vie) === 0) for (const k of ctx) { k.globalCompositeOperation = "destination-out"; k.fillStyle = "rgba(0,0,0,0.035)"; k.fillRect(0, 0, s, s); }
+    const fc = ctx[jeune(x)]; fc.globalCompositeOperation = "lighter"; fc.lineCap = "round"; fc.lineJoin = "round";
+    tisser(fc, x * 41);
+    fc.globalCompositeOperation = "source-over";
+  }
+  // dès qu'il y a assez de premiers, le halo est semé d'un coup des pas qui précèdent
+  if (dessin.fibresAmorce < 1 && ns >= 24) {
+    dessin.fibresAmorce = 1;
+    const fc = ctx[jeune(t)]; fc.globalCompositeOperation = "lighter"; fc.lineCap = "round"; fc.lineJoin = "round";
+    for (let j = Math.round(80 * vie); j >= 1; j--) tisser(fc, (t - j) * 41);
+    fc.globalCompositeOperation = "source-over";
+  }
+  dessin.tic = t;
+  const jj = jeune(t), wv = 1 - (t % W) / W;
+  c.globalCompositeOperation = "lighter"; c.drawImage(dessin.fibres[jj], 0, 0);
+  if (wv > 0) { c.globalAlpha = wv; c.drawImage(dessin.fibres[1 - jj], 0, 0); c.globalAlpha = 1; }
+  // Les bascules passées : chacune laisse un bras fossile, tracé à chaque trame sur l'image elle-même (non dans la
+  // toile du halo, où il s'étalerait en éventail au rythme de la torsion), donc net et toujours présent. Il part du
+  // centre dans la direction du premier sur lequel le flot a basculé (son angle sur la spirale des premiers),
+  // s'enroule comme les bras du halo et porte la couleur froide des négatifs, où la bascule a jeté le flot. Sa longueur
+  // dit la taille atteinte (pleine à 2 000 chiffres) ; plus une bascule est ancienne, plus son bras est pâle, sans
+  // jamais disparaître. Trois fils serrés le forment ; un nœud marque son extrémité.
+  const nbB = etat.bascules.length, enr = 2 * dessin.spire;
+  for (let q = 0; q < nbB; q++) {
+    const bq = etat.bascules[q]; if (bq.theta === undefined) continue;
+    const rang = nbB - 1 - q, poids = 1 / (1 + 0.45 * rang), rf = R * (0.3 + 0.7 * Math.min(1, bq.chiffres / 2000));
+    for (let f = 0; f < 3; f++) {
+      const dth = (f - 1) * 0.006, r0 = R * (0.05 + 0.02 * f), ond = 0.004 * (f - 1);
+      c.lineWidth = (0.5 - 0.1 * Math.abs(f - 1)) * u; c.strokeStyle = hsl(froide(pal), (f === 1 ? 0.32 : 0.16) * poids);
+      c.beginPath();
+      for (let j = 0; j <= 40; j++) {
+        const r = r0 + (rf - r0) * j / 40, a = bq.theta + dth + enr * r / R + ond * Math.sin(23 * r / R + q);
+        const [x, y] = tordre(P[0] + r * Math.cos(a), P[1] + r * Math.sin(a));
+        if (j) c.lineTo(x, y); else c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+    const a = bq.theta + enr * rf / R, [x, y] = tordre(P[0] + rf * Math.cos(a), P[1] + rf * Math.sin(a));
+    c.fillStyle = hsl(froide(pal), 0.12 * poids); c.beginPath(); c.arc(x, y, 2.4 * u, 0, 6.2832); c.fill();
+    c.fillStyle = hsl(froide(pal), 0.7 * poids); c.fillRect(x - 0.6 * u, y - 0.6 * u, 1.2 * u, 1.2 * u);
+  }
+  // les étoiles : les 144 derniers premiers, à leur angle, le plus récent au centre, nets et scintillant à peine
+  for (let i = 0; i < ns; i++) {
+    const [th, ng] = spi[i], age = (ns - 1 - i) / 144, rr = R * (0.08 + 0.95 * age);
+    const [x, y] = tordre(P[0] + rr * Math.cos(th), P[1] + rr * Math.sin(th));
+    const sc = 0.75 + 0.25 * Math.sin(t * 0.07 + i * 2.39996), al = (0.75 - 0.5 * age) * sc, col = ng ? froide(pal) : pal.lune;
+    c.fillStyle = hsl(col, al * 0.12); c.beginPath(); c.arc(x, y, 2.2 * u, 0, 6.2832); c.fill();
+    c.fillStyle = hsl(col, al); c.fillRect(x - 0.5 * u, y - 0.5 * u, u, u);
+  }
+}
+
+function peindre(progression, dt, horlogeTraces = Date.now()) {
+  majPalette(dt);
+  const c = toile.getContext("2d"), s = toile.width, u = dessin.dpr, pal = dessin.pal;
+  // La torsion respire lentement, croît avec la dislocation et change de sens dans les négatifs : à la bascule,
+  // la figure se détord puis se tord dans l'autre sens. Le centre du tourbillon suit le point de fuite.
+  // Pendant l'attente, la torsion n'est qu'au tiers.
+  const f2 = 1 - Math.exp(-dt / 2), cibleTau = dessin.signe * (0.45 + 0.35 * Math.min(1.3, dessin.dislo || 0.3)) * (0.85 + 0.15 * Math.sin(Date.now() / 1000 * 2 * Math.PI / 11)) * (etat.attente ? 0.35 : 1);
+  dessin.tau += (cibleTau - dessin.tau) * f2;
+  // La spirale : son pas suit le côté du flot (sens inverse dans les négatifs) ; sa phase glisse, par le plus court
+  // chemin, vers 0,4 fois l'écart entre l'angle du dernier premier et π (constante de 3 s).
+  dessin.spire += (dessin.signe * 0.9 - dessin.spire) * f2;
+  const th = dessin.courant && dessin.courant.theta !== undefined ? dessin.courant.theta : Math.PI;
+  dessin.phase += (0.4 * (th - Math.PI) - dessin.phase) * (1 - Math.exp(-dt / 3));
+  const V = barycentre(dessin.tri, dessin.poids || POIDS);
+  dessin.vortex = [dessin.vortex[0] + (V[0] - dessin.vortex[0]) * f2, dessin.vortex[1] + (V[1] - dessin.vortex[1]) * f2];
+  majMasses(dt);
+  dessin.tour = (dessin.tour + 1) % 4;
+  redessinerTraces(horlogeTraces);                                 // les traces, à l'instant voulu (horloge commune)
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  c.fillStyle = hsl(pal.sol); c.fillRect(0, 0, s, s);
+  // La brume des mille tirages, déformée, teintée par la lune ; elle monte puis s'éteint au fil de chaque heure du logiciel.
+  if ((dessin.tour === 1 || !dessin.voilePret) && deformerMille()) dessin.voilePret = true;
+  if (dessin.voilePret) {
+    const Tm = etat.miseEnPlace ? etat.miseEnPlace.Tfin : etat.T, avance = Tm - Math.floor(Tm);
+    // pendant l'attente, elle respire : une période de 16 secondes
+    c.globalCompositeOperation = "screen"; c.globalAlpha = etat.attente ? 0.2 + 0.12 * Math.sin(2 * Math.PI * Date.now() / 16000) : 0.16 + 0.2 * Math.sin(Math.PI * avance);
+    c.drawImage(dessin.voile, 0, 0, s, s);
+    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  }
+  // La cage : le triangle et ses deux premiers niveaux de chambres, toujours visibles, disloqués comme le flot.
+  const dl = dessin.dislo || 0.3, pw = dessin.poids || POIDS;
+  const figure = [dessin.tri];
+  const ka = etat.attente ? 2.2 : 1;                              // pendant l'attente, la cage seule porte l'image
+  craie(c, dessin.tri, hsl(pal.image, 0.16 * ka), 3);
+  for (let r = 0; r < 9; r++) { const ch = chaine(r, pw, dl, 2); if (r < 3) { craie(c, ch[0], hsl(pal.image, 0.12 * ka), 10 + r); figure.push(ch[0]); } craie(c, ch[1], hsl(pal.image, 0.07 * ka), 20 + r); }
+  c.drawImage(dessin.memoire, 0, 0); c.drawImage(dessin.brume, 0, 0);
+  const k = dessin.courant;
+  if (k) {
+    // L'éventail : les entiers déjà franchis vus depuis le point de fuite ; il s'ouvre pendant la note.
+    k.poses = Math.min(k.passage.length, Math.ceil(progression * k.passage.length));
+    const P = dessin.vortex, pas = Math.max(1, Math.ceil(k.passage.length / 14));
+    c.strokeStyle = hsl(pal.lune, 0.03 + 0.07 * (1 - progression)); c.lineWidth = 0.8 * u; c.beginPath();
+    for (let i = 0; i < k.poses; i += pas) { c.moveTo(P[0], P[1]); c.lineTo(k.passage[i][0], k.passage[i][1]); }
+    if (k.poses >= k.passage.length) { c.moveTo(P[0], P[1]); c.lineTo(k.x, k.y); }
+    c.stroke();
+    // Les chambres du premier, de la plus grande à la plus petite, en craie interrompue.
+    for (let i = 0; i < 9; i++) craie(c, k.ch[i], hsl(pal.image, (0.7 - i * 0.05) * (1 - 0.55 * progression)), (k.g + i * 7919) | 0);
+    for (let i = 0; i < 4; i++) figure.push(k.ch[i]);
+  }
+  // Le halo, en fibres, à pleine résolution, comme une gravure : une toile qui garde ce qu'on y trace et s'efface
+  // lentement (une trame sur quatre). Chaque trame y ajoute, en traits d'un demi-pixel, quelques fils, et le halo
+  // naît de leur accumulation ; il traîne derrière la torsion.
+  halo(c, figure, pal, u);
+  const lueur = c.createRadialGradient(dessin.vortex[0], dessin.vortex[1], 0, dessin.vortex[0], dessin.vortex[1], dessin.rayon * 0.9);
+  lueur.addColorStop(0, hsl(pal.lune, 0.05 + 0.03 * Math.abs(Math.sin(Date.now() / 7000)))); lueur.addColorStop(1, hsl(pal.lune, 0));
+  c.fillStyle = lueur; c.fillRect(0, 0, s, s);
+  dessin.flambettes = dessin.flambettes.filter((f) => (f.vie += dt) < f.duree);
+  // Les flambettes n'ont pas de pesanteur, mais les masses du solide les dévient : elles tournent autour.
+  const se = dessin.echelle, sG = se * se * 0.9, e2 = (0.06 * se) * (0.06 * se);
+  for (const f of dessin.flambettes) {
+    for (const [mx, my, m] of dessin.masses) { const rx = mx - f.x, ry = my - f.y, d2 = rx * rx + ry * ry + e2, a = sG * m * dt / (d2 * Math.sqrt(d2)); f.vx += rx * a * 0.02; f.vy += ry * a * 0.02; }
+    f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.spin * dt; dessinerFlambette(c, f, pal);
+  }
+  // Le grain : incrusté légèrement, il dérive avec lenteur (environ 4 pixels par seconde) au lieu d'être re-tiré à
+  // chaque trame, ce qui faisait grouiller l'image.
+  c.globalCompositeOperation = "overlay"; c.globalAlpha = 0.13;
+  const motif = c.createPattern(dessin.grain, "repeat"), tg = (Date.now() % 1e9) / 1000;
+  motif.setTransform(new DOMMatrix().translate((tg * 4.1) % 384, (tg * 2.7) % 384).scale(u * 1.2));
+  const zg = Math.min(s, dessin.echelle * 1.6);
+  c.fillStyle = motif; c.fillRect((s - zg) / 2, (s - zg) / 2, zg, zg);
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  // Le voile qui ronge les bords.
+  const v = c.createRadialGradient(s / 2, s / 2, dessin.echelle * 0.36, s / 2, s / 2, dessin.echelle * 0.85);
+  v.addColorStop(0, hsl(pal.sol, 0)); v.addColorStop(1, hsl(pal.sol, 0.75));
+  c.fillStyle = v; c.fillRect(0, 0, s, s);
+  // le fond de la page prend la couleur du sol : aucun bord ne se voit quand l'image penche
+  const sol = hsl(pal.sol); if (sol !== dessin.fondPage) { dessin.fondPage = sol; document.body.style.background = sol; }
+}
+</script>
+<script>
+"use strict";
+/* [AUDIT] BLOC 4 · LES DONNÉES DU DÉPÔT
+   La page lit, dans son propre dépôt et nulle part ailleurs (CSP connect-src 'self'), deux sortes de fichiers écrits
+   chaque heure par GitHub Actions : donnees/ (le ciel et Wikipédia, déposés par collecter.py, comme pour Simplexe I) et
+   flot/ (les notes calculées par moteur.py). Tous sont NON FIABLES : chaque champ est vérifié et borné, rien n'entre en
+   HTML. Points à relire : lireIndex(), heureJouee(), lireHeure() (reprises de Simplexe I), lireNote(), validerFlot(),
+   lireHistoire(). Ouverte en fichier local (file:), la page ne lit rien et reste au repos.
+   [AUDIT:LIMITE] Écart SEC-08 déclaré : fetch() lit les fichiers du dépôt, comme Simplexe I ; aucune donnée ne sort. */
+
+// Le ciel et l'encyclopédie d'avant-hier, comme dans Simplexe I : la page joue les fichiers de donnees/ avec RETARD de
+// décalage (à 14 h 07, le vent de 14 h 07 avant-hier). Si l'heure voulue manque (collecte en panne), la page prend la
+// même heure du jour le plus récent présent dans l'index : tous les visiteurs, qui lisent le même index, font le même choix.
+const RETARD = 48 * 3600000;
+const HEURE_MS = 3600000;
+const nombre = (x) => (typeof x === "number" && Number.isFinite(x)) ? x : null;
+const DONNEES = { index: null, heures: new Map() };
+const cleUTC = (ms) => new Date(ms).toISOString().slice(0, 13);              // « 2026-12-03T14 »
+// Le ciel tenu quand rien n'est connu : celui de Simplexe I.
+const CALME_VENT = { v: 400, n: 5, T: 1e5, bt: 5, by: 0, bz: 0, kp: 2 };
+
+// [AUDIT:ENTREE] Index des heures présentes : liste de clés de forme fixe, bornée.
+async function lireIndex() {
+  try {
+    const r = await fetch("donnees/index.json", { cache: "no-cache" }); if (!r.ok) return;
+    const j = await r.json();
+    if (j && Array.isArray(j.heures)) DONNEES.index = new Set(j.heures.filter((h) => typeof h === "string" && /^\d{4}-\d\d-\d\dT\d\d$/.test(h)).slice(-2000));
+  } catch (e) {}
+}
+// l'heure de fichier qui tient lieu de l'heure rejouée Y (en ms) : elle-même, ou la même heure du jour le plus récent
+function heureJouee(Y) {
+  const k = cleUTC(Y);
+  if (!DONNEES.index || DONNEES.index.has(k)) return { cle: k, decalage: RETARD };
+  const hh = k.slice(11), parJour = [...DONNEES.index].filter((h) => h.slice(11) === hh).sort();
+  if (!parJour.length) return null;
+  const c = parJour[parJour.length - 1], ecart = Y - Date.parse(c + ":00:00Z");
+  return { cle: c, decalage: RETARD + ecart };
+}
+// [AUDIT:ENTREE] Fichier d'une heure : chaque champ est vérifié et borné ; les titres sont du texte non fiable,
+// tronqués, jamais injectés dans du HTML (la page ne les affiche pas).
+async function lireHeure(cle) {
+  if (DONNEES.heures.has(cle)) return DONNEES.heures.get(cle);
+  const promesse = (async () => {
+    try {
+      const r = await fetch(`donnees/${cle.slice(0, 10)}/${cle.slice(11)}.json`); if (!r.ok) return null;
+      const j = await r.json(); if (!j || j.v !== 1) return null;
+      const t0 = Date.parse(cle + ":00:00Z"), dans = (x) => nombre(x) !== null && x >= 0 && x < 3600;
+      const titres = Array.isArray(j.titres) ? j.titres.slice(0, 60000).map((x) => String(x).slice(0, 300)) : [];
+      return {
+        vent: (Array.isArray(j.vent) ? j.vent : []).filter((x) => Array.isArray(x) && dans(x[0]) && nombre(x[1]) >= 100 && nombre(x[1]) <= 3000)
+          .map((x) => ({ t: t0 + x[0] * 1000, v: x[1], n: nombre(x[2]) ?? CALME_VENT.n, T: nombre(x[3]) ?? CALME_VENT.T, bt: nombre(x[4]), by: nombre(x[5]), bz: nombre(x[6]) })),
+        kp: (Array.isArray(j.kp) ? j.kp : []).filter((x) => Array.isArray(x) && dans(x[0]) && nombre(x[1]) !== null && x[1] >= 0 && x[1] <= 9).map((x) => ({ t: t0 + x[0] * 1000, v: x[1] })),
+        modifs: (Array.isArray(j.modifs) ? j.modifs : []).slice(0, 60000).filter((x) => Array.isArray(x) && dans(x[0]) && Number.isInteger(x[1]) && Number.isInteger(x[2]) && x[2] >= 0 && x[2] < titres.length)
+          .map((x) => ({ rcid: x[1], t: t0 + Math.round(x[0] * 1000), titre: titres[x[2]], delta: Number.isInteger(x[3]) ? x[3] : 0, bot: (x[4] & 1) === 1, neuf: (x[4] & 2) === 2 })),
+        chef: Array.isArray(j.chef) && typeof j.chef[0] === "string" ? { titre: j.chef[0].slice(0, 300), n: Number.isInteger(j.chef[1]) ? j.chef[1] : 0 } : { titre: "", n: 0 },
+      };
+    } catch (e) { return null; }
+  })();
+  DONNEES.heures.set(cle, promesse);
+  const v = await promesse;
+  if (v === null) setTimeout(() => { if (DONNEES.heures.get(cle) === promesse) DONNEES.heures.delete(cle); }, 5 * 60000);   // réessayer plus tard
+  return v;
+}
+
+// Le ciel de l'instant joué : les heures autour de l'instant (deux avant, l'heure en cours, la suivante), avancées de
+// leur décalage. ciel.vent, ciel.kp et ciel.bz (bloc 1) lisent ici : le dernier vent connu à l'instant dans ces heures
+// (sinon 400 km/s), le dernier Kp (sinon 2), le dernier Bz des lignes de vent (sinon 0), comme le calme de Simplexe I.
+// L'heure de données d'une heure jouée est celle que le moteur a lue (champ « donnees » du fichier du flot) ; à défaut,
+// la règle de Simplexe I (heureJouee). Le ciel ne dépend ainsi que de l'instant et du dépôt, jamais de la visite.
+const CIEL_REEL = { serie: [], serieKp: [] };
+function heurePourCiel(Y) {
+  const P = Y + RETARD, f = FLOT.pretes.get(cleUTC(P));
+  if (f && f.donnees) return { cle: f.donnees, decalage: P - Date.parse(f.donnees + ":00:00Z") };
+  return heureJouee(Y);
+}
+async function chargerCiel() {
+  const Y = Math.floor((Date.now() - RETARD) / HEURE_MS) * HEURE_MS;
+  const vent = [], kp = [];
+  for (let k = -2; k <= 1; k++) {
+    const h = heurePourCiel(Y + k * HEURE_MS); if (!h) continue;
+    const d = await lireHeure(h.cle); if (!d) continue;
+    for (const x of d.vent) vent.push({ t: x.t + h.decalage, v: x.v, bz: x.bz });
+    for (const x of d.kp) kp.push({ t: x.t + h.decalage, v: x.v });
+  }
+  CIEL_REEL.serie = vent.sort((a, b) => a.t - b.t);
+  CIEL_REEL.serieKp = kp.sort((a, b) => a.t - b.t);
+  for (const k of [...DONNEES.heures.keys()]) if (Date.parse(k + ":00:00Z") < Y - 30 * HEURE_MS) DONNEES.heures.delete(k);   // les fichiers de remplacement peuvent être anciens
+}
+const instantJoue = (T) => origine() + T / LOGICIEL.horloge * 3.6e6;
+function dernierA(liste, t, garder) { let m = null; for (const x of liste) { if (x.t > t) break; if (!garder || garder(x)) m = x; } return m; }
+function cielA(cle, liste, T, garder, calme) {
+  const x = dernierA(liste, instantJoue(T), garder);
+  return x ? (cle === "bz" ? x.bz : x.v) : calme;
+}
+const cielReel = {
+  vent: (T) => cielA("v", CIEL_REEL.serie, T, null, CALME_VENT.v),
+  kp: (T) => cielA("kp", CIEL_REEL.serieKp, T, null, CALME_VENT.kp),
+  bz: (T) => cielA("bz", CIEL_REEL.serie, T, (x) => x.bz !== null, CALME_VENT.bz),
+};
+
+// Le flot calculé par GitHub. Une note du moteur est la liste [début dans l'heure (s), côté × chiffres, n mod 3^13,
+// distance d, p mod 21, p mod 4, angle sur la spirale, saut, vent, rapport calcul / (part × écoute), premiers chiffres
+// de |p|, derniers chiffres de |p|], plus « bascule » s'il y a lieu ; le premier p vaut n + d.
+const FLOT = { pretes: new Map(), enCours: new Map(), echecs: new Map(), histoire: null, cle: null, rang: 0, total: 0, tenue: false, cielA: 0, cleHistoire: null,
+  histoireEnCours: null, histoireEssai: 0, histoireErreur: null, suspendu: false, suspenduDepuis: 0, raison: null, essaiFlot: 0, essaiEnCours: false };
+async function lireJson(chemin) {
+  try { const r = await fetch(chemin, { cache: "no-cache" }); if (!r.ok) return null; return await r.json(); }
+  catch (e) { return null; }
+}
+// [AUDIT:ENTREE] Une note du moteur : longueur, types et bornes de chaque champ ; les chiffres sont des chaînes de
+// chiffres de longueur fixe. Une note non conforme est écartée.
+function lireNote(x) {
+  if (!Array.isArray(x) || (x.length !== 12 && x.length !== 13)) return null;
+  const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, num = (v, a, b) => nombre(v) !== null && v >= a && v <= b;
+  const [s, cc, r0, d, r21, r4, th, saut, vent, rapport, tete, queue] = x;
+  if (!num(s, 0, 7200) || !ent(cc, -1e7, 1e7) || cc === 0 || !ent(r0, 0, M3 - 1) || !ent(d, 1, 1e12) || !ent(r21, 0, 20) || !ent(r4, 0, 3)
+    || !num(th, 0, 7) || !ent(saut, 0, 1) || !num(vent, 0, 5000) || !num(rapport, 0, 1e12)
+    || typeof tete !== "string" || typeof queue !== "string" || !(queue === "" ? /^\d{1,24}$/.test(tete) : /^\d{10}$/.test(tete) && /^\d{10}$/.test(queue))) return null;
+  if (x.length === 13 && x[12] !== "bascule") return null;
+  return { s, signe: Math.sign(cc), chiffres: Math.abs(cc), r0, d, r21, r4, theta: th, saut: saut === 1, vent, rapport, tete, queue, bascule: x.length === 13 };
+}
+// La note du moteur, prête à poser, à son instant (ms, horloge commune). Le nombre de départ n vaut
+// p − d : ses chiffres sont exacts quand |p| est donné en entier ; sinon ses dix derniers chiffres sont ceux de |p|,
+// moins d côté positif, plus d côté négatif, modulo 10^10 (une retenue qui remonterait aux premiers chiffres est ignorée).
+function noteDuMoteur(l, instant) {
+  const d = BigInt(l.d), dix10 = 10n ** 10n, moins = l.signe < 0 ? "−" : "";
+  let depart;
+  if (!l.queue) { const a = BigInt(l.tete); depart = abrege(BigInt(l.signe) * (l.signe > 0 ? a - d : a + d)); }
+  else depart = moins + l.tete + "…" + (((BigInt(l.queue) - BigInt(l.signe) * d) % dix10 + dix10) % dix10).toString().padStart(10, "0");
+  const ec = ecouteVent(l.vent);
+  return { ...l, instant, depart, premier: moins + (l.queue ? l.tete + "…" + l.queue : l.tete), ecoute: ec, dureeMs: l.d * ec / LOGICIEL.horloge * 1000 };
+}
+// [AUDIT:ENTREE] Fichier d'une heure jouée : format, heure attendue, notes bornées et vérifiées une à une.
+function validerFlot(j, cle) {
+  if (!j || j.v !== 1 || j.heure !== cle || !Array.isArray(j.notes)) return null;
+  const notes = j.notes.slice(0, 2000).map(lireNote).filter(Boolean).sort((a, b) => a.s - b.s);
+  return { notes, total: Number.isInteger(j.total) && j.total >= 0 ? j.total : notes.length, tenue: j.tenue === true,
+    donnees: typeof j.donnees === "string" && /^\d{4}-\d\d-\d\dT\d\d$/.test(j.donnees) ? j.donnees : null, sons: null };
+}
+// Une heure jouée est demandée une fois ; si elle manque, la note tient et la page la redemande chaque minute.
+function demanderFlot(cle) {
+  if (Date.parse(cle + ":00:00Z") + HEURE_MS <= ORIGINE) return Promise.resolve(null);   // avant l'origine, aucune heure n'est jouée
+  if (FLOT.pretes.has(cle)) return Promise.resolve(FLOT.pretes.get(cle));
+  if (FLOT.enCours.has(cle)) return FLOT.enCours.get(cle);
+  const e = FLOT.echecs.get(cle); if (e && Date.now() - e < 60000) return Promise.resolve(null);
+  const p = lireJson(`flot/${cle.slice(0, 10)}/${cle.slice(11)}.json`).then((j) => {
+    FLOT.enCours.delete(cle);
+    const f = validerFlot(j, cle);
+    if (f) { FLOT.pretes.set(cle, f); FLOT.echecs.delete(cle); } else FLOT.echecs.set(cle, Date.now());
+    for (const k of [...FLOT.pretes.keys()]) if (Date.parse(k + ":00:00Z") < Date.now() - 3 * HEURE_MS) FLOT.pretes.delete(k);
+    return f;
+  });
+  FLOT.enCours.set(cle, p);
+  return p;
+}
+// [AUDIT:ENTREE] L'histoire écrite par le moteur : origine, dernière heure calculée, échantillons [heures depuis
+// l'origine, note], bascules {temps en s depuis l'origine, chiffres, angle}, retours par zéro {temps}. Elle n'est retenue
+// qu'entière et conforme : un seul élément non conforme, une liste absente ou trop longue, une autre origine, et le
+// fichier est refusé en bloc (en retenir une partie ferait croire à l'absence d'une bascule). Les listes sont bornées par
+// leur début : le moteur y écrit jusqu'à deux jours d'avance, et l'histoire passée ne cède jamais la place à l'avenir.
+const ORIGINE_ISO = new Date(ORIGINE).toISOString().replace(".000Z", "Z");
+function validerHistoire(j) {
+  const num = (v, a, b) => nombre(v) !== null && v >= a && v <= b, MAX = 50000;
+  if (!j || j.v !== 1 || j.origine !== ORIGINE_ISO) return null;
+  if (!(j.derniere === null || (typeof j.derniere === "string" && /^\d{4}-\d\d-\d\dT\d\d$/.test(j.derniere)))) return null;
+  if (![j.echantillons, j.bascules, j.traversees].every((x) => Array.isArray(x) && x.length <= MAX)) return null;
+  const echantillons = [];
+  for (const x of j.echantillons) { const l = Array.isArray(x) && num(x[0], 0, 1e7) ? lireNote(x[1]) : null; if (!l) return null; echantillons.push([x[0], l]); }
+  const bascules = [];
+  for (const x of j.bascules) {
+    if (!x || !num(x.temps, 0, 1e11) || !Number.isInteger(x.chiffres) || x.chiffres <= 0 || x.chiffres >= 1e7 || !num(x.theta, 0, 7)) return null;
+    bascules.push({ temps: x.temps, chiffres: x.chiffres, theta: x.theta });
+  }
+  const traversees = [];
+  for (const x of j.traversees) { if (!x || !num(x.temps, 0, 1e11)) return null; traversees.push(x.temps); }
+  const jusqua = j.derniere ? Date.parse(j.derniere + ":00:00Z") + HEURE_MS : ORIGINE;   // fin (exclue) de l'histoire calculée
+  return { echantillons: echantillons.sort((a, b) => a[0] - b[0]), bascules: bascules.sort((a, b) => a.temps - b.temps), traversees: traversees.sort((a, b) => a - b), jusqua };
+}
+// Une lecture à la fois. Une lecture infructueuse (fichier absent, illisible, non conforme, d'une autre origine) ne
+// remplace jamais l'histoire déjà lue, ni une histoire plus courte (fichier ancien, d'un cache) : la page garde la
+// dernière histoire valide et le dit dans la feuille.
+function lireHistoire() {
+  if (FLOT.histoireEnCours) return FLOT.histoireEnCours;
+  FLOT.histoireEssai = Date.now();
+  FLOT.histoireEnCours = (async () => {
+    const j = await lireJson("flot/histoire.json"), H = validerHistoire(j);
+    if (!H) { FLOT.histoireErreur = j === null ? "illisible" : "non conforme"; return false; }
+    if (FLOT.histoire && H.jusqua < FLOT.histoire.jusqua) { FLOT.histoireErreur = "plus ancienne que celle déjà lue"; return false; }
+    FLOT.histoire = H; FLOT.histoireErreur = null; return true;
+  })().finally(() => { FLOT.histoireEnCours = null; });
+  return FLOT.histoireEnCours;
+}
+// L'état commun n'est certain à l'instant t que si l'histoire lue va au-delà de t : sinon une bascule ou un retour
+// pourraient avoir eu lieu sans que la page le sache.
+const histoireCouvre = (t) => !!FLOT.histoire && FLOT.histoire.jusqua > t;
+// L'état commun est lisible si le dépôt sert flot/index.json, écrit par le moteur pour l'origine de cette page. Sinon
+// (fichier ouvert seul, Pages pas encore prêt, moteur pas encore lancé), la page reste au repos : rien n'est simulé.
+// En file:, rien n'est demandé.
+async function detecterFlot() {
+  if (location.protocol === "file:") return false;
+  const ctl = new AbortController(), minuteur = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch("flot/index.json", { cache: "no-cache", signal: ctl.signal }); if (!r.ok) return false;
+    const j = await r.json();
+    return !!j && j.v === 1 && Array.isArray(j.heures) && j.origine === new Date(ORIGINE).toISOString().replace(".000Z", "Z");
+  } catch (e) { return false; } finally { clearTimeout(minuteur); }
+}
+// Le programme du son, commun à tous : il est déduit des notes de l'heure, sans rien devoir à l'instant où le son est
+// donné. À la fin de chaque note sonore, le son prend le dernier premier posé ; s'il n'en est pas venu de nouveau, il
+// attend le suivant. La durée croît comme le logarithme de la distance parcourue, un peu plus lente par vent faible
+// (bornée entre 0,9 et 4,5 s), comme dans l'aperçu. Le programme repart au début de chaque heure.
+function programmeSon(f, H0) {
+  const N = f.notes, P = []; if (!N.length) return P;
+  let t = H0 + N[0].s * 1000, j = 0, derniere = -1;
+  while (t < H0 + HEURE_MS && P.length < 20000) {
+    while (j + 1 < N.length && H0 + N[j + 1].s * 1000 <= t) j++;
+    if (j === derniere) { if (j + 1 >= N.length) break; t = H0 + N[j + 1].s * 1000; continue; }
+    const l = N[j], duree = borner(0.5 * Math.log(l.d + 2) * (0.75 + 2.5 * ecouteVent(l.vent)), 0.9, 4.5);
+    P.push({ t, j, duree }); derniere = j; t += duree * 1000;
+  }
+  return P;
+}
+// Les bascules et retours par zéro passés à l'instant T (le moteur les connaît jusqu'à deux jours à l'avance). Sans
+// histoire valide, rien n'est affiché comme bascule : ni absence supposée, ni bras de substitution.
+function majBasculesReelles(T) {
+  const H = FLOT.histoire; if (!H) return;
+  // au plus jusqu'au terme de l'histoire lue : au-delà, l'état n'est pas certain
+  const sec = Math.min(T / LOGICIEL.horloge * 3600, (H.jusqua - ORIGINE) / 1000), b = H.bascules.filter((x) => x.temps <= sec);
+  etat.traversees = H.traversees.filter((x) => x <= sec).length;
+  if (b.length === etat.bascules.length) return;
+  etat.bascules = b.map((x) => ({ chiffres: x.chiffres, theta: x.theta, T: x.temps / 3600 * LOGICIEL.horloge }));
+  const liste = $("#v-bascules"); liste.replaceChildren();
+  for (const x of etat.bascules.slice(-6).reverse()) {
+    const li = document.createElement("li");
+    li.textContent = `à ${x.chiffres.toLocaleString("fr-FR")} chiffres, âge ${duree(x.T / LOGICIEL.horloge)}`;
+    liste.append(li);
+  }
+}
+</script>
+<script>
+"use strict";
+/* [AUDIT] BLOC 5 · RESTITUTION, MISE EN PLACE ET INTERFACE
+   La page n'écrit rien de l'histoire du logiciel : elle la restitue. Les notes calculées par GitHub sont posées à leur
+   instant, toutes et dans l'ordre, à l'horloge commune (Date.now) ; la mise en place reconstitue l'état présent à partir
+   de l'histoire écrite par GitHub ; les sons suivent un programme commun déduit des notes. Rien de ce qui se pose ou
+   s'entend ne dépend de la durée d'ouverture, du nombre de trames, de la puissance de l'appareil ni du son.
+   Si l'état commun n'est pas lisible, la page garde le dernier état lu, ou reste au repos : jamais de substitution.
+   Une note n'est posée que si l'histoire lue (bascules, retours) couvre son instant ; sinon la restitution est
+   suspendue au dernier état certain, l'histoire est redemandée chaque minute, et tout reprend dès qu'elle couvre le présent.
+   Tout l'affichage passe par textContent ; les seules valeurs de style sont posées par el.style (SEC-02). */
+
+const MISE_EN_PLACE = { duree: 4000, butee: 5000 };   // ms
+const etat = {};
+
+function initialiser() {
+  Object.assign(etat, { T: 0, signe: 1, note: null, bascules: [], rapport: 0, traversees: 0, affiche: 0, miseEnPlace: null,
+    attente: false, indisponible: false, derniereTrame: Date.now(), dureeSon: 0 });
+  preparerToile();
+  dessin.spirale = []; dessin.traces = []; dessin.pasTraces = null;
+  $("#v-bascules").replaceChildren();
+}
+
+// Le temps du logiciel d'un instant : 25 heures par heure réelle depuis l'origine, comme dans le moteur (HORLOGE).
+const tempsDe = (ms) => (Math.max(0, ms - ORIGINE) / 3.6e6) * LOGICIEL.horloge;
+const tempsPresent = () => tempsDe(Date.now());
+// L'âge, comme dans Simplexe I : passé l'origine, il croît sans borne, de plus en plus lentement. Il vaut 0 à l'origine,
+// 0,2 au bout d'un jour, 0,6 d'une semaine, 1 d'un mois, 1,5 de six mois, 1,7 d'un an, 2 de deux ans et demi. Il ne
+// dépend que du temps écoulé, pas du côté ni de la taille du flot : c'est lui qui donne au logiciel son épaisseur de
+// temps, quand le flot, lui, ne fait que monter, basculer et revenir. Ses effets sont plafonnés à l'âge 2,5.
+const ageLogiciel = (T) => Math.log(1 + T / LOGICIEL.horloge / 36) / Math.log(21);
+
+// La hauteur vient du premier lui-même. Modulo 21 (3 × 7), un premier plus grand que 7 tombe sur l'un des douze
+// restes premiers avec 21 : le reste modulo 7 donne le degré du mode, jamais la tonique, et le tiers donne l'octave,
+// sur trois octaves. Dans les négatifs, -p mod 21 = 21 - (p mod 21) : la mélodie se renverse d'elle-même.
+// Les premiers de la forme 4k + 1, sommes de deux carrés, sont doublés à la tierce par une seconde voix ;
+// un premier trouvé très près de son départ (le premier précédent, ou l'impulsion) reçoit un ornement, une
+// appoggiature venue du degré au-dessus. Le mode est celui du ciel à l'instant T de la note.
+function hauteur(note, T) {
+  const signe = note.signe, nom = modeDe(T, signe), P = PROFILS[signe > 0 ? "+" : "-"], M = MODES[nom];
+  const r = note.r21, k = r % 7, oct = (r - k) / 7;
+  const degre = (kk) => P.tonique - 12 + 12 * (oct + Math.floor(kk / 7)) + M[kk % 7];
+  return { midi: degre(k), mode: nom, degre: k + 1, octave: oct,
+    double: note.r4 === 1 ? degre(k + 2) : null,
+    orn: note.d < note.chiffres * 2.3026 / 3 ? degre(k + 1) : null };
+}
+
+// Une note se pose à son instant : sa hauteur, le côté et le rapport du calcul sont ceux que GitHub a écrits.
+function poser(note) {
+  Object.assign(note, hauteur(note, tempsDe(note.instant)));
+  etat.signe = note.signe; etat.rapport = note.rapport;
+  poserNote(note); etat.note = note;
+}
+
+// Le présent : la page pose, dans l'ordre, toutes les notes de l'heure jouée dont l'instant est passé, et précharge
+// l'heure suivante. Si l'heure manque (marge des 48 heures épuisée), la dernière note tient, et la page redemande
+// l'heure chaque minute ; dès qu'elle paraît, la restitution commune reprend. Le ciel est relu chaque minute,
+// l'histoire (bascules, retours par zéro) à chaque heure, et chaque minute tant qu'elle est illisible, non conforme ou
+// près de son terme. Une note n'est posée que si l'histoire couvre son instant : sinon la restitution est suspendue au
+// dernier état certain. Quand elle reprend après plus de deux minutes, la mise en place reconstitue le présent complet.
+function jouerReel(maintenant) {
+  const t = Date.now(), cle = cleUTC(t), H0 = Date.parse(cle + ":00:00Z");
+  if (t - FLOT.cielA > 60000) { FLOT.cielA = t; lireIndex().then(chargerCiel); }
+  if (FLOT.cle !== cle) { FLOT.cle = cle; FLOT.rang = 0; }
+  if (FLOT.cleHistoire !== cle || ((FLOT.histoireErreur || !histoireCouvre(t + HEURE_MS)) && t - FLOT.histoireEssai > 60000)) { FLOT.cleHistoire = cle; lireHistoire(); }
+  demanderFlot(cle);
+  const f = FLOT.pretes.get(cle);
+  if (!f) return;
+  demanderFlot(cleUTC(H0 + HEURE_MS));
+  FLOT.total = f.total; FLOT.tenue = f.tenue;
+  while (FLOT.rang < f.notes.length && H0 + f.notes[FLOT.rang].s * 1000 <= t) {
+    const l = f.notes[FLOT.rang], i = H0 + l.s * 1000;
+    if (!histoireCouvre(i)) { if (!FLOT.suspendu) { FLOT.suspendu = true; FLOT.suspenduDepuis = t; } return; }
+    if (FLOT.suspendu) {
+      const longue = t - FLOT.suspenduDepuis > 120000; FLOT.suspendu = false;
+      if (longue) { lancerMiseEnPlace(maintenant); return; }
+    }
+    FLOT.rang++;
+    poser(noteDuMoteur(l, i));
+  }
+}
+
+function duree(T) {
+  const j = Math.floor(T / 24), h = Math.floor(T % 24), m = Math.floor((T * 60) % 60);
+  return (j ? j + " j " : "") + h + " h " + String(m).padStart(2, "0");
+}
+function tempsNote(ms) {
+  const f = (x) => x.toLocaleString("fr-FR", { maximumSignificantDigits: 3 });
+  return ms >= 1000 ? f(ms / 1000) + " s" : ms >= 1 ? f(ms) + " ms" : f(ms * 1000) + " µs";
+}
+function abrege(b) {
+  const neg = b < 0n; let s = (neg ? -b : b).toString(); const L = s.length;
+  if (L > 26) s = s.slice(0, 10) + "…" + s.slice(-10);
+  return (neg ? "−" : "") + s;
+}
+
+const VIDES = ["#v-taille", "#v-depart", "#v-premier", "#v-note", "#v-ciel"];
+// Ce que la feuille dit de l'histoire commune : lisible, ancienne (elle s'arrête avant le présent) ou indisponible.
+function etatHistoire() {
+  const H = FLOT.histoire, quand = (ms) => new Date(ms).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  if (!H) return `indisponible (histoire commune ${FLOT.histoireErreur || "pas encore lue"} : nouvel essai chaque minute)`;
+  const n = etat.bascules.length, compte = n ? n + " (les plus récentes d'abord)" : "aucune";
+  return histoireCouvre(Date.now()) ? compte : `${compte}, connues jusqu'au ${quand(H.jusqua)} (histoire ancienne : nouvel essai chaque minute)`;
+}
+function afficher() {
+  if (etat.indisponible) {
+    $("#v-rythme").textContent = "au repos : aucun état commun n'est lisible";
+    $("#v-temps").textContent = location.protocol === "file:" ? "page ouverte hors de son dépôt : rien à restituer"
+      : FLOT.raison === "histoire" ? "l'histoire commune (bascules, retours) n'est pas lisible : nouvel essai chaque minute"
+      : "le dépôt ne sert pas encore le flot : nouvel essai chaque minute";
+    $("#v-nb-bascules").textContent = location.protocol === "file:" ? "—" : etatHistoire();
+    for (const id of VIDES) $(id).textContent = "";
+    $("#v-cote").textContent = "aucun"; $("#v-rapport").textContent = "—"; $("#jauge-barre").style.width = "0%";
+    $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "");
+    return;
+  }
+  if (etat.attente) {
+    const r = Math.max(0, ORIGINE - Date.now()) / 1000, j = Math.floor(r / 86400), h = Math.floor(r % 86400 / 3600), mn = Math.floor(r % 3600 / 60);
+    $("#v-rythme").textContent = "en attente : le flot n'est pas encore parti";
+    $("#v-temps").textContent = "départ dans " + (r < 60 ? `${Math.ceil(r)} s` : (j ? `${j} j ` : "") + (j || h ? `${h} h ` : "") + `${mn} min`);
+    for (const id of VIDES) $(id).textContent = "";
+    $("#v-cote").textContent = "aucun"; $("#v-rapport").textContent = "rien n'est calculé"; $("#jauge-barre").style.width = "0%";
+    $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "") + " (la nuit de l'origine)";
+    return;
+  }
+  const n = etat.note, publiee = FLOT.pretes.has(FLOT.cle);
+  $("#v-rythme").textContent = etat.miseEnPlace ? "mise en place…" : FLOT.suspendu ? "suspendu : l'histoire commune lue s'arrête avant le présent ; la dernière note certaine tient"
+    : publiee ? "présent (×25)" : "présent (×25) · l'heure jouée n'est pas encore lisible : la dernière note tient";
+  $("#v-temps").textContent = `${duree(etat.T / LOGICIEL.horloge)} depuis l'origine · ${duree(etat.T)} du logiciel` + (publiee
+    ? ` · ${FLOT.total.toLocaleString("fr-FR")} notes calculées par GitHub pour cette heure` + (FLOT.tenue ? " (calcul plafonné : la dernière note tient)" : "") : "");
+  const cote = $("#v-cote");
+  cote.textContent = PROFILS[n && n.signe < 0 ? "-" : "+"].nom + (etat.traversees ? ` · ${etat.traversees} retour(s) par zéro` : "");
+  cote.classList.toggle("negatif", !!(n && n.signe < 0));
+  $("#v-taille").textContent = n ? `${n.chiffres.toLocaleString("fr-FR")} chiffres · ${n.d.toLocaleString("fr-FR")} entiers franchis` : "";
+  $("#v-depart").textContent = n ? n.depart : "";
+  $("#v-premier").textContent = n ? n.premier : "";
+  $("#v-note").textContent = n ? `${NOTES[n.midi % 12]}${Math.floor(n.midi / 12) - 1} · degré ${n.degre} · mode ${NOMS_MODES[n.mode]}${n.double ? " · doublée à la tierce" : ""}${n.orn ? " · ornée" : ""} · image ${tempsNote(n.dureeMs)}${son.actif && etat.dureeSon ? " · son " + tempsNote(1000 * etat.dureeSon) : ""}` : "";
+  const pc = etat.rapport * 100;
+  $("#v-rapport").textContent = pc < 0.1 ? "moins de 0,1 %" : pc.toLocaleString("fr-FR", { maximumSignificantDigits: 3 }) + " %";
+  $("#jauge-barre").style.width = Math.min(100, pc) + "%";
+  $("#jauge").classList.toggle("depasse", pc >= 100);
+  $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "");
+  $("#v-ciel").textContent = `vent ${Math.round(ciel.vent(etat.T))} km/s · Kp ${ciel.kp(etat.T).toFixed(1)} · Bz ${ciel.bz(etat.T).toFixed(1)} nT`;
+  $("#v-nb-bascules").textContent = etatHistoire();
+}
+
+// Le son suit le programme commun de l'heure (programmeSon, bloc 4) : à tout instant, l'événement en cours est le même
+// pour tous ; donner le son en cours d'événement le fait entendre aussitôt, sans rien décaler de la suite.
+function ecouterFlot() {
+  if (etat.miseEnPlace || !son.actif) return;
+  const f = FLOT.pretes.get(FLOT.cle); if (!f) return;
+  const H0 = Date.parse(FLOT.cle + ":00:00Z");
+  if (!f.sons) f.sons = programmeSon(f, H0);
+  const t = Date.now(); let ev = null;
+  for (const x of f.sons) { if (x.t > t) break; ev = x; }
+  if (!ev || ev === son.evenement || t >= ev.t + ev.duree * 1000) return;
+  son.evenement = ev;
+  const l = f.notes[ev.j], note = noteDuMoteur(l, H0 + l.s * 1000), H = hauteur(note, tempsDe(note.instant));
+  profilSon(note.signe);
+  noteSon(H.midi, H.double, H.orn, ev.duree);
+  etat.dureeSon = ev.duree;
+}
+
+// Le texte qui dit l'origine.
+function dateOrigine() {
+  const d = new Date(ORIGINE), o = { timeZone: "Europe/Paris" };
+  return d.toLocaleDateString("fr-FR", { ...o, weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " à " +
+    d.toLocaleTimeString("fr-FR", { ...o, hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
+}
+
+// La mise en place : en quatre à cinq secondes, l'histoire du logiciel est reparcourue, de l'origine au présent, par
+// les échantillons qu'en a gardés GitHub (un par heure, et chaque note de bascule), puis par toutes les notes de l'heure
+// précédente et de l'heure en cours jusqu'à maintenant. Aucun premier n'est calculé. Les traces sont rendues à
+// l'instant de la dernière note posée : l'histoire passe, puis le présent se forme tel que l'a un visiteur présent depuis
+// longtemps (les traces ne gardent que les dernières minutes). Si l'appareil est lent, les notes restantes sont posées
+// d'un coup : aucune n'est sautée, l'état final ne dépend pas de l'appareil. Le son n'en joue rien.
+function lancerMiseEnPlace(maintenant) {
+  initialiser();
+  etat.miseEnPlace = { debut: maintenant, i: 0, liste: listeMiseEnPlace(), horloge: null, Tfin: tempsPresent() };   // Tfin : la nuit, le solide et la brume du présent
+}
+function listeMiseEnPlace() {
+  const t = Date.now(), cle = cleUTC(t), H0 = Date.parse(cle + ":00:00Z"), Hp = H0 - HEURE_MS;
+  const liste = (FLOT.histoire ? FLOT.histoire.echantillons : []).map(([h, l]) => [ORIGINE + h * 3.6e6, l]).filter(([i]) => i < Hp && histoireCouvre(i));
+  let rang = 0;
+  for (const [k, debut] of [[cleUTC(Hp), Hp], [cle, H0]]) {
+    const f = FLOT.pretes.get(k); if (!f) continue;
+    // seulement les notes dont l'état commun est certain : l'histoire lue doit couvrir leur instant
+    for (const l of f.notes) { const i = debut + l.s * 1000; if (i > t || !histoireCouvre(i)) break; liste.push([i, l]); if (k === cle) rang++; }
+  }
+  FLOT.suspendu = !histoireCouvre(t); FLOT.suspenduDepuis = t;
+  FLOT.cle = cle; FLOT.rang = rang;
+  return liste;
+}
+function avancerMiseEnPlace(maintenant) {
+  if (!dessin.masses.length) { majPalette(0); majMasses(0); }
+  const m = etat.miseEnPlace, N = m.liste.length, ecoule = maintenant - m.debut;
+  const tard = ecoule > 0.9 * MISE_EN_PLACE.duree, cible = tard ? N : Math.min(N, Math.ceil(N * ecoule / MISE_EN_PLACE.duree));
+  const t0 = performance.now();
+  while (m.i < cible && (tard || performance.now() - t0 < 12)) {
+    const [i, l] = m.liste[m.i++];
+    etat.T = tempsDe(i); majBasculesReelles(etat.T);
+    poser(noteDuMoteur(l, i)); m.horloge = i;
+  }
+  if (m.i >= N || ecoule > MISE_EN_PLACE.butee) {
+    etat.T = tempsPresent(); majBasculesReelles(etat.T);
+    etat.miseEnPlace = null; etat.derniereTrame = Date.now();
+  }
+}
+
+// L'attente : avant l'origine, rien n'est restitué. Le triangle reste au repos, à peine tordu, sous la brume des mille
+// tirages qui respire ; la vielle, si le son est donné, ne tient que ses bourdons. Le repos est le même quand aucun état
+// commun n'est lisible.
+function attendre(maintenant, dt) {
+  etat.T = 0;
+  profilSon(1); fatigueSon(0);
+  peindre(0, dt);
+  if (maintenant - etat.affiche > 500) { afficher(); etat.affiche = maintenant; }
+  pencher(dt);
+}
+
+let precedent = performance.now();
+function trame(maintenant) {
+  const dt = Math.min(0.25, (maintenant - precedent) / 1000); precedent = maintenant;
+  requestAnimationFrame(trame);
+  if (etat.indisponible) {
+    attendre(maintenant, dt);
+    if (location.protocol !== "file:" && !FLOT.essaiEnCours && Date.now() - FLOT.essaiFlot > 60000) { FLOT.essaiFlot = Date.now(); essayerFlot(); }
+    return;
+  }
+  if (etat.attente) {
+    if (Date.now() < ORIGINE) { attendre(maintenant, dt); return; }
+    // au départ, l'histoire doit couvrir le présent ; sinon la page reste au repos et la redemande chaque minute
+    if (!histoireCouvre(Date.now())) { etat.attente = false; etat.indisponible = true; FLOT.raison = "histoire"; FLOT.essaiFlot = 0; return; }
+    lancerMiseEnPlace(maintenant);
+  }
+  if (etat.miseEnPlace) {
+    avancerMiseEnPlace(maintenant);
+    peindre(1, dt, etat.miseEnPlace ? etat.miseEnPlace.horloge : null);
+    if (maintenant - etat.affiche > 120) { afficher(); etat.affiche = maintenant; }
+    pencher(dt);
+    return;
+  }
+  // un onglet resté longtemps en arrière-plan ne rattrape pas note à note : la mise en place reconstitue le présent
+  if (Date.now() - etat.derniereTrame > 120000) { lancerMiseEnPlace(maintenant); return; }
+  etat.derniereTrame = Date.now();
+  etat.T = tempsPresent();
+  jouerReel(maintenant); majBasculesReelles(etat.T);
+  if (etat.miseEnPlace) return;
+  ecouterFlot();
+  fatigueSon(etat.rapport);
+  chienSon(ciel.kp(etat.T), 0.75);
+  const n = etat.note;
+  peindre(n ? borner((Date.now() - n.instant) / Math.max(1, n.dureeMs), 0, 1) : 0, dt);
+  if (maintenant - etat.affiche > 120) { afficher(); etat.affiche = maintenant; }
+  pencher(dt);
+}
+
+// L'inclinaison : la toile penche de quelques degrés avec l'appareil (gamma de l'orientation), en douceur.
+// Sur iPhone, le navigateur demande la permission au premier toucher.
+let inclinaison = 0, cibleInclinaison = 0, orientationDemandee = false;
+window.addEventListener("deviceorientation", (e) => { if (typeof e.gamma === "number") cibleInclinaison = borner(e.gamma * 0.15, -6, 6); });
+function demanderOrientation() {
+  if (orientationDemandee) return; orientationDemandee = true;
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {});
+}
+function pencher(dt) {
+  const avant = inclinaison; inclinaison += (cibleInclinaison - inclinaison) * Math.min(1, dt * 3);
+  if (Math.abs(inclinaison - avant) > 0.005 || !toile.dataset.penche) { toile.dataset.penche = "1"; toile.style.transform = `translate(-50%,-50%) rotate(${inclinaison.toFixed(2)}deg)`; }
+}
+// Le repos : trois secondes sans mouvement du curseur ni toucher, et les deux mots pâlissent encore.
+let minuteurRepos = 0;
+function eveiller() { document.body.classList.remove("repos"); clearTimeout(minuteurRepos); minuteurRepos = setTimeout(() => document.body.classList.add("repos"), 3000); }
+for (const ev of ["pointermove", "pointerdown", "keydown"]) document.addEventListener(ev, eveiller, { passive: true });
+eveiller();
+// La feuille (état, texte) s'ouvre par un appui long sur l'image ou la touche i ; « doc » télécharge le paquet.
+let appuiDebut = Infinity;
+toile.addEventListener("pointerdown", () => { appuiDebut = performance.now(); });
+toile.addEventListener("contextmenu", (e) => e.preventDefault());
+function ouvrirFeuille() { appuiDebut = Infinity; $("#doc-panneau").hidden = false; $("#fermer").focus(); }
+function sonBascule() { basculerSon(!son.actif); son.evenement = null; $("#son").textContent = son.actif ? "Couper le son" : "Jouer le son"; }
+
+document.addEventListener("click", (e) => {
+  demanderOrientation();
+  if (e.target === toile) { if (performance.now() - appuiDebut >= 650) ouvrirFeuille(); else sonBascule(); return; }
+  if (e.target.id === "doc-panneau") { e.target.hidden = true; return; }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "fermer") { $("#doc-panneau").hidden = true; return; }
+  if (b.id === "son") sonBascule();
+});
+// Au clavier : espace pour le son, i pour la feuille, Échap pour la fermer.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { $("#doc-panneau").hidden = true; return; }
+  if (e.key === "i") { const p = $("#doc-panneau"); if (p.hidden) ouvrirFeuille(); else p.hidden = true; return; }
+  if (e.key === " " && e.target === document.body) { e.preventDefault(); sonBascule(); }
+});
+// Une autre taille d'écran (rotation de l'appareil) refait la toile ; les traces, gardées à part, y sont redessinées.
+let attenteRedim = 0;
+window.addEventListener("resize", () => { clearTimeout(attenteRedim); attenteRedim = setTimeout(() => { if (preparerToile(false) && !etat.attente && !etat.indisponible) lancerMiseEnPlace(performance.now()); }, 200); });
+
+// Au chargement : l'état commun est cherché d'abord ; s'il est lisible, l'index des données, l'histoire, l'heure
+// précédente et l'heure en cours sont lus, puis le ciel ; vient alors l'attente (avant l'origine) ou la mise en place.
+// Après l'origine, la restitution ne commence que si l'histoire lue couvre le présent : sans elle, les bascules et les
+// retours ne seraient pas connus, et la page reste au repos (la raison est dite dans la feuille). Un essai à la fois.
+async function essayerFlot() {
+  if (FLOT.essaiEnCours) return false;
+  FLOT.essaiEnCours = true;
+  try {
+    if (!(await detecterFlot())) { FLOT.raison = "flot"; return false; }
+    const t = Date.now(), cle = cleUTC(t), H0 = Date.parse(cle + ":00:00Z");
+    FLOT.cleHistoire = cle; FLOT.cielA = t;
+    await Promise.all([lireIndex(), lireHistoire(), demanderFlot(cleUTC(H0 - HEURE_MS)), demanderFlot(cle)]);
+    await chargerCiel();
+    if (Date.now() < ORIGINE) { initialiser(); etat.attente = true; return true; }
+    if (!histoireCouvre(Date.now())) { FLOT.raison = "histoire"; return false; }
+    lancerMiseEnPlace(performance.now());
+    return true;
+  } finally { FLOT.essaiEnCours = false; }
+}
+async function demarrerPage() {
+  initialiser();
+  $("#v-origine").textContent = dateOrigine() + " (heure de Paris)";
+  etat.indisponible = true; FLOT.essaiFlot = Date.now();
+  requestAnimationFrame(trame);
+  await essayerFlot();
+}
+demarrerPage();
+</script>
+</body>
+</html>
