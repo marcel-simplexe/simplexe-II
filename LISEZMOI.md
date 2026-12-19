@@ -31,8 +31,10 @@ sur GitHub, comme celle de Simplexe I ; la page ne fait que la restituer.
   Elle ne calcule aucun premier ; ce qu'elle montre et fait entendre ne dépend que de l'instant et des fichiers du dépôt,
   ni de la durée de la visite, ni de l'appareil, ni du son. Elle ne recueille rien sur ses visiteurs. Elle ne pose une
   note que si l'histoire lue (bascules, retours) couvre son instant : si `flot/histoire.json` est absent, non conforme,
-  d'une autre origine ou s'arrête avant le présent, elle reste au repos ou s'en tient au dernier état certain, le dit
-  dans sa feuille, garde en mémoire la dernière histoire valide, la redemande chaque minute et reprend d'elle-même.
+  d'une autre origine ou s'arrête avant le présent, elle reste au repos ou s'en tient au dernier état certain, garde
+  en mémoire la dernière histoire valide, la redemande chaque minute et reprend d'elle-même. Elle ne montre que l'image,
+  le nom presque effacé et « doc » ; un toucher sur l'image (ou la barre d'espace) donne ou retire le son. Aucun texte
+  d'état ne s'affiche, et l'onglet porte le seul nom « Simplexe II ».
 
 ## Quarante-huit heures de retard
 
@@ -72,8 +74,9 @@ changer d'origine une fois le flot parti.
 2. *Settings → Pages* : source « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. *Settings → Actions → General → Workflow permissions* : « Read and write permissions ».
 4. *Actions → Heure → Run workflow* : dépose dans `donnees/` les heures des trois derniers jours que les services
-   publics couvrent encore, calcule les premières heures jouées (celles dont les données sont là) et crée la branche
-   `archive` (vide jusqu'à ce qu'une heure jouée soit achevée). Les lancements suivants sont automatiques, à hh:07.
+   publics couvrent encore, calcule les premières heures jouées (celles dont les données sont là). La branche `archive` n'est créée
+   qu'au premier passage qui suit la fin d'une heure jouée : le 21 décembre 2026 vers 13 h 07 à Paris pour la première.
+   Les lancements suivants sont automatiques, à hh:07.
 5. Ouvrir la page (`https://marcel-simplexe.github.io/simplexe-ii/` si le dépôt porte ce nom) : avant l'origine, elle
    attend ; si elle reste « au repos », c'est que `flot/` n'est pas encore publié (Pages met quelques minutes).
 
@@ -93,14 +96,14 @@ changer d'origine une fois le flot parti.
 ## Examen annuel (manuel)
 
 L'historique git de `main` croît d'environ 0,5 Go par an (données, flot, justificatifs, pièces) ; rien ne le compacte
-automatiquement. Une fois par an, le créateur de logiciels examine la taille du dépôt (*Settings → General*, ou la page
-d'accueil du dépôt) et ses conditions de conservation, et décide s'il y a lieu d'exporter l'historique, de l'archiver
+automatiquement. Une fois par an, le créateur de logiciels examine la taille du dépôt (le nombre `"size"`, en kilo-octets,
+de `https://api.github.com/repos/marcel-simplexe/simplexe-ii` ; GitHub recommande de rester sous 1 Go) et ses conditions de conservation, et décide s'il y a lieu d'exporter l'historique, de l'archiver
 ailleurs ou de le compacter. Aucune de ces opérations n'est automatique ; aucune ne touche à la branche `archive`, qui
 reste alimentée chaque heure.
 
 | Chemin | Rôle |
 |---|---|
-| `index.html` | La page du logiciel (version 1.0.0) : restitution seule, un seul fichier. |
+| `index.html` | La page du logiciel (version 1.0.2) : restitution seule, un seul fichier. |
 | `donnees/` | Le ciel et Wikipédia, heure par heure (collecte de Simplexe I), huit jours gardés ; `index.json` les liste. |
 | `flot/` | Les notes de chaque heure jouée, huit jours gardés ; `histoire.json`, `index.json`, `moteur.json`. |
 | `justificatifs/` | Le justificatif de chaque bascule, par heure, huit jours gardés (recopié dans la branche `archive`). |
@@ -143,8 +146,8 @@ Les pièces ne sont pas signées : aucun nom en page de titre ni dans les métad
 - `flot/index.json` va jusqu'à environ 47 heures au-delà de l'instant présent : c'est la marge.
 - La branche `archive` grossit d'un fichier par jour ; un champ `en_retard` vrai ou `tenue` vraie signale un incident.
 - La page, ouverte au même moment sur deux appareils différents, montre la même note, les mêmes bascules et fait
-  entendre le même événement. Si sa feuille dit l'histoire commune « indisponible » ou « ancienne », c'est que
-  `flot/histoire.json` n'est pas lisible ou ne couvre pas le présent.
+  entendre le même événement. Si, après l'origine, elle reste au repos, c'est que `flot/histoire.json` n'est pas
+  lisible ou ne couvre pas le présent : regarder la dernière tâche « Heure ».
 
 ## Confidentialité des sessions de conception
 

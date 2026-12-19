@@ -25,9 +25,10 @@
     chaque minute et tout reprend dès qu'elle couvre le présent. Une histoire
     valide déjà lue n'est jamais remplacée par une lecture infructueuse. L'aperçu de conception, qui
     simulait le ciel et calculait les premiers, est à part, dans apercu/.
-    Format entier : l'image occupe tout l'écran ; un toucher donne ou retire le
-    son, un appui long ouvre une feuille claire ; « doc » télécharge le paquet
-    des pièces écrites du dépôt.
+    Format entier : l'image occupe tout l'écran ; un toucher (ou la barre
+    d'espace) donne ou retire le son ; « doc » télécharge le paquet des pièces
+    écrites du dépôt. La page n'a pas d'autre interface : aucun texte d'état ne
+    s'affiche (depuis 1.0.2, la feuille est retirée).
  2. FRONTIÈRE DE CONFIANCE : les fichiers lus dans le dépôt (donnees/index.json,
     donnees/AAAA-MM-JJ/HH.json, flot/index.json, flot/histoire.json,
     flot/AAAA-MM-JJ/HH.json) sont NON FIABLES : chaque champ est vérifié et borné
@@ -47,7 +48,11 @@
     test_navigateur.py. Ne jamais modifier un script ou le bloc de style sans
     relancer build_csp.py : leurs empreintes sont dans la CSP.
  7. RISQUES RÉSIDUELS : écart UI-01 déclaré (le tableau est nocturne, comme le
-    procédé simplexe, et occupe tout l'écran ; seule la feuille est claire) ;
+    procédé simplexe, et occupe tout l'écran) ; écart UI-02 déclaré (ni l'onglet,
+    qui porte « Simplexe II », ni l'écran, qui porte « simplexe-II » presque
+    effacé, ne montrent la version : elle est dans VERSION_APP et au registre) ;
+    l'état de la restitution (attente, histoire indisponible, suspension) ne
+    s'affiche pas : l'image tient ou reste au repos ;
     écart SEC-08 déclaré (fetch des seuls fichiers du dépôt, comme Simplexe I) ;
     l'horloge commune est celle de l'appareil : une horloge fausse de quelques
     minutes décale d'autant l'instant restitué ; au-dessous de cinq images par
@@ -57,13 +62,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5TjaVtzP/pPVMA3UnNdbCjCv5aPbxRypxsl3LeEj9yw=' 'sha256-yrCeIUdJM6gxI+FUeoh16+aYGXM6uOk1eVPRF53wNZY=' 'sha256-jhdTkq9nEtzAp4iQ676OVjCDGUVI+DE4LjnLNFru8vc=' 'sha256-3RstjyfaBhIzCFozESMti7IJDL6m/0mRdWDeoAmvWMc=' 'sha256-IYH2hGph6TD7TgYyfb130DxZqVWf4+iN3V8VuIBCqMc='; style-src 'sha256-+4h9Fzo5KeW0Qr/OKQL1tUT7MuMnlCfEeFwjN7B3YOc='; img-src data: blob:; connect-src 'self'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GJgT8iCEcTyevy2/nSUwkr62b22SgfludH2NlJ7Eds8=' 'sha256-yrCeIUdJM6gxI+FUeoh16+aYGXM6uOk1eVPRF53wNZY=' 'sha256-jhdTkq9nEtzAp4iQ676OVjCDGUVI+DE4LjnLNFru8vc=' 'sha256-rzopD1OuHxU6+BrVcqS2vNwCD5qrTBvrt9CueyIIL40=' 'sha256-Z4p45AC4EKG9CT6HtHVVgsqjmvaJq/VmFzTsNKrfGu4='; style-src 'sha256-nmZBTMhzPdhKprHUVdd5g+n5/ts7uuyY2Pw21OInpHk='; img-src data: blob:; connect-src 'self'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>Simplexe II</title>
 <style>
-/* Format entier : l'image nocturne occupe tout l'écran (écart UI-01 déclaré) ; la feuille « doc » reste claire.
+/* Format entier : l'image nocturne occupe tout l'écran (écart UI-01 déclaré) ; seuls le nom et « doc » s'y posent.
    Aucun attribut style= (SEC-02) : la taille, la position et l'inclinaison de la toile sont posées par el.style. */
 :root{color-scheme:only light;--fond:#f4f1ea;--panneau:#fbfaf6;--texte:#231d17;--doux:#6b6258;--ligne:#ddd6c9;--sepia:#3a2e24;--bleu:#24407a;--alerte:#9a3b1e}
 *{box-sizing:border-box}
@@ -80,29 +85,6 @@ body{font:15px/1.45 Georgia,"Times New Roman",serif;color:var(--texte)}
 body.repos .marques span{opacity:.10}
 body.repos .marques a{opacity:.12}
 body.repos .marques a:hover{opacity:.9}
-#doc-panneau{position:fixed;inset:0;z-index:3;background:rgba(10,12,17,.55);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:4vh 10px}
-#doc-panneau[hidden]{display:none}
-.feuille{background:var(--fond);color:var(--texte);width:100%;max-width:720px;border-radius:8px;padding:14px 18px 24px}
-.tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-h1{font-size:19px;font-weight:normal;letter-spacing:.02em;margin:4px 0 2px}
-h2{font-size:16px;font-weight:normal;margin:16px 0 4px}
-.sous{margin:0 0 10px;color:var(--doux);font-size:13px}
-.commandes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
-button{font:inherit;font-size:14px;padding:6px 11px;border:1px solid var(--ligne);border-radius:6px;background:var(--panneau);color:var(--texte);cursor:pointer}
-button[aria-pressed="true"]{background:var(--sepia);color:#fbfaf6;border-color:var(--sepia)}
-.vitesses{display:flex;flex-wrap:wrap;gap:4px}
-.vitesses small{display:block;font-size:10px;opacity:.75}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:14px}
-dt{color:var(--doux)}
-dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.chiffres{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-.jauge{height:8px;background:var(--panneau);border:1px solid var(--ligne);border-radius:4px;overflow:hidden;margin-top:3px;max-width:320px}
-.jauge span{display:block;height:100%;width:0;background:var(--sepia)}
-.jauge.depasse span{background:var(--alerte)}
-.negatif{color:var(--bleu)}
-ol{margin:2px 0 0;padding-left:20px;font-size:13px}
-#doc-details p{margin:8px 0;font-size:14px}
-a{color:var(--bleu)}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -110,40 +92,6 @@ a{color:var(--bleu)}
 <main id="contenu">
 <canvas id="toile" role="img" aria-label="Triangle 3-adique nocturne où les nombres premiers brûlent dans leurs chambres ; toucher pour le son"></canvas>
 <div class="marques"><span>simplexe-II</span> <a id="doc" href="pieces/simplexe-ii-pieces-ecrites.zip" download="simplexe-ii-pieces-ecrites.zip">doc</a></div>
-<div id="doc-panneau" hidden>
-<div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre">
-<div class="tete"><h1 id="titre">Simplexe II</h1><button id="fermer" type="button">fermer</button></div>
-<p class="sous">Le ciel et Wikipédia sont ceux d'avant-hier : la page joue, avec quarante-huit heures de retard, les fichiers que GitHub dépose chaque heure dans le dépôt, et les notes que la machine de GitHub a calculées pour l'heure présente. Tous les visiteurs voient et entendent le même flot. Cette feuille s'ouvre par un appui long sur l'image ou la touche i. Au clavier : espace pour le son, Échap pour fermer.</p>
-<div class="commandes">
-  <button id="son" type="button">Jouer le son</button>
-</div>
-<dl>
-  <dt>Origine</dt><dd id="v-origine"></dd>
-  <dt>Rythme</dt><dd id="v-rythme"></dd>
-  <dt>Âge</dt><dd id="v-temps"></dd>
-  <dt>Côté</dt><dd id="v-cote"></dd>
-  <dt>Taille</dt><dd id="v-taille"></dd>
-  <dt>Le flot part de</dt><dd id="v-depart" class="chiffres"></dd>
-  <dt>et s'arrête sur</dt><dd id="v-premier" class="chiffres"></dd>
-  <dt>Note</dt><dd id="v-note"></dd>
-  <dt>Calcul / tiers de l'écoute<br><small>24 dernières notes, sur GitHub</small></dt><dd><span id="v-rapport"></span><div class="jauge" id="jauge"><span id="jauge-barre"></span></div></dd>
-  <dt>Nuit, solide</dt><dd id="v-nuit"></dd>
-  <dt>Ciel d'avant-hier</dt><dd id="v-ciel"></dd>
-  <dt>Bascules</dt><dd><span id="v-nb-bascules">aucune</span><ol id="v-bascules"></ol></dd>
-</dl>
-<p class="sous">Pièces écrites, dans le dépôt : <a href="pieces/simplexe-ii-I-doctrine.pdf">I. Doctrine et conception</a> · <a href="pieces/simplexe-ii-II-technique.pdf">II. Caractéristiques techniques</a> · <a href="pieces/simplexe-ii-III-journal.pdf">III. Journal d'exécution</a> · <a href="pieces/simplexe-ii-note-de-fabrication.pdf">Note de fabrication</a>.</p>
-<div id="doc-details">
-  <h2>Ce que montre la page</h2>
-  <p>L'image occupe tout l'écran, comme celle de Simplexe I : elle n'a ni haut ni bas, suit la rotation de l'appareil et penche légèrement quand on l'incline. Un toucher sur l'image donne ou retire le son, que le navigateur ne laisse partir qu'après un geste. En bas à droite, deux mots presque effacés : « simplexe-II », et « doc », qui télécharge le paquet des pièces écrites, comme dans Simplexe I (dans le fichier ouvert seul, hors du dépôt, ce lien ne mène nulle part et la page reste au repos). Cette feuille s'ouvre par un appui long sur l'image.</p>
-  <p>Simplexe II fait monter un flot d'entiers de nombre premier en nombre premier. Entre deux modifications de Wikipédia, le flot suit les premiers consécutifs ; chaque modification le fait sauter ailleurs, à la taille du moment, en un nombre tiré de son numéro. Chaque premier devient une note de vielle et se pose dans un triangle. Les modifications et le ciel (vent solaire, Kp, Bz) sont ceux d'il y a quarante-huit heures, tels que la collecte horaire les a déposés dans le dépôt : la même collecte que celle de Simplexe I.</p>
-  <p>L'horloge du logiciel avance de 25 heures par heure réelle, et la taille des nombres d'un chiffre par heure réelle. Le départ est différé : avant l'origine, le flot attend ; le triangle reste au repos sous la brume des mille tirages qui respire, et la vielle, si l'on donne le son, ne tient que ses bourdons. À l'origine, le flot part d'un million. Ce n'est pas l'appareil qui calcule : chaque heure, la machine de GitHub fait monter le flot pour l'heure qui sera jouée deux jours plus tard et dépose ses notes dans le dépôt. La page les joue à leur instant : tous les visiteurs, quel que soit leur appareil et depuis quand ils regardent, voient et entendent le même flot. À l'arrivée, la mise en place reprend en quatre à cinq secondes l'histoire écrite par GitHub, puis les notes de l'heure jusqu'à maintenant, sans calculer un seul premier.</p>
-  <p>Plus les nombres sont grands, plus les premiers s'espacent et plus le calcul coûte. La machine de GitHub ne consacre au flot qu'un tiers de son temps : quand, sur les 24 dernières notes, son calcul dépasse le tiers de la durée des notes, le flot bascule. Il passe dans les négatifs, remonte vers zéro d'un chiffre par heure, puis repart d'un million. La jauge « calcul / tiers de l'écoute » montre ce rapport : le flot bascule quand il dépasse 100 %. Si, exceptionnellement, l'heure jouée n'est pas encore publiée, la dernière note tient jusqu'à ce qu'elle le soit ; si l'histoire commune (les bascules et les retours) n'est pas lisible ou s'arrête avant le présent, la page s'en tient au dernier état certain, le dit ici, et reprend d'elle-même dès qu'elle l'est.</p>
-  <p>Le son garde son propre pas : à la fin de chaque note, il prend le dernier premier trouvé, et sa durée croît comme le logarithme de la distance parcourue (une note dure de 0,9 à 4,5 secondes). La hauteur vient du premier modulo 21 : douze notes sur trois octaves, jamais la tonique. Les premiers de la forme 4k + 1 sont doublés à la tierce, et ceux qui suivent de très près le premier précédent reçoivent un ornement. La vielle est faite de cordes simulées, frottées sans cesse par la roue, dans une caisse de bois : les notes changent d'un coup, comme sous les touches du clavier ; le bourdon dérive lentement hors de l'accord, la colophane craque, et une corde dissonante monte quand la machine peine à suivre.</p>
-  <p>Le tableau suit le procédé simplexe. Le triangle est une carte des distances 3-adiques : deux nombres y sont proches quand leur différence est divisible par une grande puissance de 3. Chaque premier s'allume dans ses chambres emboîtées, tracées en craie interrompue, et s'en échappe en flambette sans pesanteur : il est la seule chaleur de la nuit. Les entiers franchis restent froids ; les multiples de 3, de 9, de 27 tombent en éclats tordus vers le coin du zéro, où les premiers n'entrent jamais. Plus les nombres grandissent, plus les chambres se disloquent. Toute la figure est tordue en spirale autour du point de fuite. Cette spirale est celle des nombres premiers : posés au rayon n et à l'angle n, ils se rangent en bras ; chaque premier a ainsi un angle, p modulo 2π, calculé avec autant de chiffres de π qu'il en faut. À chaque premier, la spirale pivote vers son angle. Autour d'elle, un halo se tisse fil à fil, en traits d'un demi-pixel, comme une gravure : des échos de plus en plus tordus et de plus en plus pâles de la figure, et des bras de galaxie partis dans la direction des 144 derniers premiers, enroulés dans le sens du flot et semés de poussière. Les 144 derniers premiers y brillent en étoiles d'un pixel, le plus récent au centre. Avec l'âge, comme dans Simplexe I, le halo s'épaissit : ses fils sont plus nombreux, vivent plus longtemps et vont plus loin. Chaque bascule passée y laisse un bras fossile, froid, tourné vers l'angle du premier où le flot a basculé, d'autant plus long que la bascule était grande ; les plus anciens pâlissent sans disparaître. Au-dessus du triangle, un solide de Platon, tiré par la graine de l'heure, tourne lentement en trois dimensions : ses sommets sont des masses qui attirent et déforment tous les sommets et les côtés des chambres, rassemblent la brume et les braises, et dévient les flambettes. Le solide ne se montre pas ; on ne le devine qu'à ce qu'il déforme, et à ses arêtes, fils presque invisibles dans le halo. Sous la figure flotte la brume des mille tirages : les mille épreuves du procédé simplexe, fondues en une seule image, tournée chaque heure d'un angle nouveau, déformée par la même gravitation et la même torsion ; elle monte puis s'éteint au fil de chaque heure du logiciel.</p>
-  <p>À la bascule, le point de fuite passe en miroir, la division du triangle se renverse, la torsion change de sens et la flamme se refroidit. Les couleurs sont celles d'une des sept nuits des Légendes rustiques, tirée par la graine de chaque heure.</p>
-</div>
-</div>
-</div>
 </main>
 <script>
 "use strict";
@@ -152,11 +100,11 @@ a{color:var(--bleu)}
    timbre de la vielle, au grain et à la chromation. Tout l'affichage passe par textContent (aucun innerHTML). */
 
 
-// [AUDIT] Version et nom (SEC-07, UI-02) : une seule source pour l'écran et l'onglet.
-const VERSION_APP = "1.0.1";
+// [AUDIT] Version et nom (SEC-07). Écart UI-02 déclaré, voulu par le créateur de logiciels : l'onglet porte le seul
+// nom, l'écran le seul « simplexe-II » presque effacé ; la version vit ici, dans le registre de livraison et la pièce II.
+const VERSION_APP = "1.0.2";
 const NOM_APP = "Simplexe II";
-document.title = NOM_APP + " " + VERSION_APP;
-document.getElementById("titre").textContent = NOM_APP + " " + VERSION_APP;
+document.title = NOM_APP;
 
 const $ = (s) => document.querySelector(s);
 
@@ -1192,7 +1140,7 @@ function validerHistoire(j) {
 }
 // Une lecture à la fois. Une lecture infructueuse (fichier absent, illisible, non conforme, d'une autre origine) ne
 // remplace jamais l'histoire déjà lue, ni une histoire plus courte (fichier ancien, d'un cache) : la page garde la
-// dernière histoire valide et le dit dans la feuille.
+// dernière histoire valide (l'erreur est gardée dans FLOT.histoireErreur, sans affichage).
 function lireHistoire() {
   if (FLOT.histoireEnCours) return FLOT.histoireEnCours;
   FLOT.histoireEssai = Date.now();
@@ -1243,12 +1191,6 @@ function majBasculesReelles(T) {
   etat.traversees = H.traversees.filter((x) => x <= sec).length;
   if (b.length === etat.bascules.length) return;
   etat.bascules = b.map((x) => ({ chiffres: x.chiffres, theta: x.theta, T: x.temps / 3600 * LOGICIEL.horloge }));
-  const liste = $("#v-bascules"); liste.replaceChildren();
-  for (const x of etat.bascules.slice(-6).reverse()) {
-    const li = document.createElement("li");
-    li.textContent = `à ${x.chiffres.toLocaleString("fr-FR")} chiffres, âge ${duree(x.T / LOGICIEL.horloge)}`;
-    liste.append(li);
-  }
 }
 </script>
 <script>
@@ -1267,11 +1209,10 @@ const MISE_EN_PLACE = { duree: 4000, butee: 5000 };   // ms
 const etat = {};
 
 function initialiser() {
-  Object.assign(etat, { T: 0, signe: 1, note: null, bascules: [], rapport: 0, traversees: 0, affiche: 0, miseEnPlace: null,
+  Object.assign(etat, { T: 0, signe: 1, note: null, bascules: [], rapport: 0, traversees: 0, miseEnPlace: null,
     attente: false, indisponible: false, derniereTrame: Date.now(), dureeSon: 0 });
   preparerToile();
   dessin.spirale = []; dessin.traces = []; dessin.pasTraces = null;
-  $("#v-bascules").replaceChildren();
 }
 
 // Le temps du logiciel d'un instant : 25 heures par heure réelle depuis l'origine, comme dans le moteur (HORLOGE).
@@ -1333,68 +1274,10 @@ function jouerReel(maintenant) {
   }
 }
 
-function duree(T) {
-  const j = Math.floor(T / 24), h = Math.floor(T % 24), m = Math.floor((T * 60) % 60);
-  return (j ? j + " j " : "") + h + " h " + String(m).padStart(2, "0");
-}
-function tempsNote(ms) {
-  const f = (x) => x.toLocaleString("fr-FR", { maximumSignificantDigits: 3 });
-  return ms >= 1000 ? f(ms / 1000) + " s" : ms >= 1 ? f(ms) + " ms" : f(ms * 1000) + " µs";
-}
 function abrege(b) {
   const neg = b < 0n; let s = (neg ? -b : b).toString(); const L = s.length;
   if (L > 26) s = s.slice(0, 10) + "…" + s.slice(-10);
   return (neg ? "−" : "") + s;
-}
-
-const VIDES = ["#v-taille", "#v-depart", "#v-premier", "#v-note", "#v-ciel"];
-// Ce que la feuille dit de l'histoire commune : lisible, ancienne (elle s'arrête avant le présent) ou indisponible.
-function etatHistoire() {
-  const H = FLOT.histoire, quand = (ms) => new Date(ms).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  if (!H) return `indisponible (histoire commune ${FLOT.histoireErreur || "pas encore lue"} : nouvel essai chaque minute)`;
-  const n = etat.bascules.length, compte = n ? n + " (les plus récentes d'abord)" : "aucune";
-  return histoireCouvre(Date.now()) ? compte : `${compte}, connues jusqu'au ${quand(H.jusqua)} (histoire ancienne : nouvel essai chaque minute)`;
-}
-function afficher() {
-  if (etat.indisponible) {
-    $("#v-rythme").textContent = "au repos : aucun état commun n'est lisible";
-    $("#v-temps").textContent = location.protocol === "file:" ? "page ouverte hors de son dépôt : rien à restituer"
-      : FLOT.raison === "histoire" ? "l'histoire commune (bascules, retours) n'est pas lisible : nouvel essai chaque minute"
-      : "le dépôt ne sert pas encore le flot : nouvel essai chaque minute";
-    $("#v-nb-bascules").textContent = location.protocol === "file:" ? "—" : etatHistoire();
-    for (const id of VIDES) $(id).textContent = "";
-    $("#v-cote").textContent = "aucun"; $("#v-rapport").textContent = "—"; $("#jauge-barre").style.width = "0%";
-    $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "");
-    return;
-  }
-  if (etat.attente) {
-    const r = Math.max(0, ORIGINE - Date.now()) / 1000, j = Math.floor(r / 86400), h = Math.floor(r % 86400 / 3600), mn = Math.floor(r % 3600 / 60);
-    $("#v-rythme").textContent = "en attente : le flot n'est pas encore parti";
-    $("#v-temps").textContent = "départ dans " + (r < 60 ? `${Math.ceil(r)} s` : (j ? `${j} j ` : "") + (j || h ? `${h} h ` : "") + `${mn} min`);
-    for (const id of VIDES) $(id).textContent = "";
-    $("#v-cote").textContent = "aucun"; $("#v-rapport").textContent = "rien n'est calculé"; $("#jauge-barre").style.width = "0%";
-    $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "") + " (la nuit de l'origine)";
-    return;
-  }
-  const n = etat.note, publiee = FLOT.pretes.has(FLOT.cle);
-  $("#v-rythme").textContent = etat.miseEnPlace ? "mise en place…" : FLOT.suspendu ? "suspendu : l'histoire commune lue s'arrête avant le présent ; la dernière note certaine tient"
-    : publiee ? "présent (×25)" : "présent (×25) · l'heure jouée n'est pas encore lisible : la dernière note tient";
-  $("#v-temps").textContent = `${duree(etat.T / LOGICIEL.horloge)} depuis l'origine · ${duree(etat.T)} du logiciel` + (publiee
-    ? ` · ${FLOT.total.toLocaleString("fr-FR")} notes calculées par GitHub pour cette heure` + (FLOT.tenue ? " (calcul plafonné : la dernière note tient)" : "") : "");
-  const cote = $("#v-cote");
-  cote.textContent = PROFILS[n && n.signe < 0 ? "-" : "+"].nom + (etat.traversees ? ` · ${etat.traversees} retour(s) par zéro` : "");
-  cote.classList.toggle("negatif", !!(n && n.signe < 0));
-  $("#v-taille").textContent = n ? `${n.chiffres.toLocaleString("fr-FR")} chiffres · ${n.d.toLocaleString("fr-FR")} entiers franchis` : "";
-  $("#v-depart").textContent = n ? n.depart : "";
-  $("#v-premier").textContent = n ? n.premier : "";
-  $("#v-note").textContent = n ? `${NOTES[n.midi % 12]}${Math.floor(n.midi / 12) - 1} · degré ${n.degre} · mode ${NOMS_MODES[n.mode]}${n.double ? " · doublée à la tierce" : ""}${n.orn ? " · ornée" : ""} · image ${tempsNote(n.dureeMs)}${son.actif && etat.dureeSon ? " · son " + tempsNote(1000 * etat.dureeSon) : ""}` : "";
-  const pc = etat.rapport * 100;
-  $("#v-rapport").textContent = pc < 0.1 ? "moins de 0,1 %" : pc.toLocaleString("fr-FR", { maximumSignificantDigits: 3 }) + " %";
-  $("#jauge-barre").style.width = Math.min(100, pc) + "%";
-  $("#jauge").classList.toggle("depasse", pc >= 100);
-  $("#v-nuit").textContent = dessin.nuit + (dessin.solide !== null ? " · " + SOLIDES[dessin.solide].nom : "");
-  $("#v-ciel").textContent = `vent ${Math.round(ciel.vent(etat.T))} km/s · Kp ${ciel.kp(etat.T).toFixed(1)} · Bz ${ciel.bz(etat.T).toFixed(1)} nT`;
-  $("#v-nb-bascules").textContent = etatHistoire();
 }
 
 // Le son suit le programme commun de l'heure (programmeSon, bloc 4) : à tout instant, l'événement en cours est le même
@@ -1414,12 +1297,6 @@ function ecouterFlot() {
   etat.dureeSon = ev.duree;
 }
 
-// Le texte qui dit l'origine.
-function dateOrigine() {
-  const d = new Date(ORIGINE), o = { timeZone: "Europe/Paris" };
-  return d.toLocaleDateString("fr-FR", { ...o, weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " à " +
-    d.toLocaleTimeString("fr-FR", { ...o, hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
-}
 
 // La mise en place : en quatre à cinq secondes, l'histoire du logiciel est reparcourue, de l'origine au présent, par
 // les échantillons qu'en a gardés GitHub (un par heure, et chaque note de bascule), puis par toutes les notes de l'heure
@@ -1467,7 +1344,6 @@ function attendre(maintenant, dt) {
   etat.T = 0;
   profilSon(1); fatigueSon(0);
   peindre(0, dt);
-  if (maintenant - etat.affiche > 500) { afficher(); etat.affiche = maintenant; }
   pencher(dt);
 }
 
@@ -1489,7 +1365,6 @@ function trame(maintenant) {
   if (etat.miseEnPlace) {
     avancerMiseEnPlace(maintenant);
     peindre(1, dt, etat.miseEnPlace ? etat.miseEnPlace.horloge : null);
-    if (maintenant - etat.affiche > 120) { afficher(); etat.affiche = maintenant; }
     pencher(dt);
     return;
   }
@@ -1504,7 +1379,6 @@ function trame(maintenant) {
   chienSon(ciel.kp(etat.T), 0.75);
   const n = etat.note;
   peindre(n ? borner((Date.now() - n.instant) / Math.max(1, n.dureeMs), 0, 1) : 0, dt);
-  if (maintenant - etat.affiche > 120) { afficher(); etat.affiche = maintenant; }
   pencher(dt);
 }
 
@@ -1525,25 +1399,17 @@ let minuteurRepos = 0;
 function eveiller() { document.body.classList.remove("repos"); clearTimeout(minuteurRepos); minuteurRepos = setTimeout(() => document.body.classList.add("repos"), 3000); }
 for (const ev of ["pointermove", "pointerdown", "keydown"]) document.addEventListener(ev, eveiller, { passive: true });
 eveiller();
-// La feuille (état, texte) s'ouvre par un appui long sur l'image ou la touche i ; « doc » télécharge le paquet.
-let appuiDebut = Infinity;
-toile.addEventListener("pointerdown", () => { appuiDebut = performance.now(); });
+// Un toucher sur l'image (ou la barre d'espace) donne ou retire le son ; « doc » télécharge le paquet. Aucune autre
+// interface : la page ne montre que l'image, le nom et « doc » (la feuille d'état est retirée depuis 1.0.2).
 toile.addEventListener("contextmenu", (e) => e.preventDefault());
-function ouvrirFeuille() { appuiDebut = Infinity; $("#doc-panneau").hidden = false; $("#fermer").focus(); }
-function sonBascule() { basculerSon(!son.actif); son.evenement = null; $("#son").textContent = son.actif ? "Couper le son" : "Jouer le son"; }
+function sonBascule() { basculerSon(!son.actif); son.evenement = null; }
 
 document.addEventListener("click", (e) => {
   demanderOrientation();
-  if (e.target === toile) { if (performance.now() - appuiDebut >= 650) ouvrirFeuille(); else sonBascule(); return; }
-  if (e.target.id === "doc-panneau") { e.target.hidden = true; return; }
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "fermer") { $("#doc-panneau").hidden = true; return; }
-  if (b.id === "son") sonBascule();
+  if (e.target === toile) sonBascule();
 });
-// Au clavier : espace pour le son, i pour la feuille, Échap pour la fermer.
+// Au clavier : espace pour le son.
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { $("#doc-panneau").hidden = true; return; }
-  if (e.key === "i") { const p = $("#doc-panneau"); if (p.hidden) ouvrirFeuille(); else p.hidden = true; return; }
   if (e.key === " " && e.target === document.body) { e.preventDefault(); sonBascule(); }
 });
 // Une autre taille d'écran (rotation de l'appareil) refait la toile ; les traces, gardées à part, y sont redessinées.
@@ -1553,7 +1419,7 @@ window.addEventListener("resize", () => { clearTimeout(attenteRedim); attenteRed
 // Au chargement : l'état commun est cherché d'abord ; s'il est lisible, l'index des données, l'histoire, l'heure
 // précédente et l'heure en cours sont lus, puis le ciel ; vient alors l'attente (avant l'origine) ou la mise en place.
 // Après l'origine, la restitution ne commence que si l'histoire lue couvre le présent : sans elle, les bascules et les
-// retours ne seraient pas connus, et la page reste au repos (la raison est dite dans la feuille). Un essai à la fois.
+// retours ne seraient pas connus, et la page reste au repos (la raison est gardée dans FLOT.raison, sans affichage). Un essai à la fois.
 async function essayerFlot() {
   if (FLOT.essaiEnCours) return false;
   FLOT.essaiEnCours = true;
@@ -1571,7 +1437,6 @@ async function essayerFlot() {
 }
 async function demarrerPage() {
   initialiser();
-  $("#v-origine").textContent = dateOrigine() + " (heure de Paris)";
   etat.indisponible = true; FLOT.essaiFlot = Date.now();
   requestAnimationFrame(trame);
   await essayerFlot();

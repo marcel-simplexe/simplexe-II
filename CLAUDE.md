@@ -78,8 +78,10 @@ python3 outils/page/verif_regles.py index.html --precedent <copie de la version 
 ```
 
 Sans ce recalcul, le navigateur refuse les scripts et la page ne fonctionne plus. Écarts connus et déclarés :
-SEC-08 (la page lit les fichiers du dépôt, `connect-src 'self'`), UI-01 (tableau nocturne), et UI-02 pour le nom
-de fichier (GitHub Pages exige `index.html`). Rester sans bibliothèque, sans ressource externe, sans `innerHTML`,
+SEC-08 (la page lit les fichiers du dépôt, `connect-src 'self'`), UI-01 (tableau nocturne), et UI-02 (la version
+n'est affichée ni à l'écran ni dans l'onglet, par choix du créateur ; GitHub Pages exige le nom `index.html`). La page
+ne montre que l'image, le nom presque effacé et « doc » : ne pas y ajouter de texte, de panneau ni de bouton sans
+demande du créateur de logiciels. Rester sans bibliothèque, sans ressource externe, sans `innerHTML`,
 sans attribut `style=` ni `on…=`, sans stockage navigateur. Garder à jour le guide de lecture en tête du fichier.
 
 ## Essais
