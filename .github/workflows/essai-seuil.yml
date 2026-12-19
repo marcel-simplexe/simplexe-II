@@ -1,0 +1,39 @@
+# L'essai du seuil : mesure, sur la machine de GitHub, ce que coûte chaque entier franchi par le flot,
+# et en déduit la taille à laquelle la machine calculerait plus lentement qu'elle ne joue.
+# Lancement à la main : Actions → essai-seuil → Run workflow. Durée : une demi-heure environ.
+# Il n'écrit rien dans le dépôt : le résultat est sur la page de la tâche et dans l'artefact « mesures ».
+name: essai-seuil
+
+on:
+  workflow_dispatch:
+    inputs:
+      secondes:
+        description: "Secondes de mesure par taille"
+        default: "240"
+      tailles:
+        description: "Tailles mesurées, en chiffres"
+        default: "500,1000,2000,3000,4000,6000,8000"
+
+permissions:
+  contents: read
+
+jobs:
+  mesurer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install gmpy2==2.3.2
+      - name: Mesurer
+        working-directory: outils
+        env:
+          SECONDES: ${{ inputs.secondes }}
+          TAILLES: ${{ inputs.tailles }}
+        run: python3 mesurer.py --secondes "$SECONDES" --tailles "$TAILLES" --sortie ../mesures.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesures
+          path: mesures.json
