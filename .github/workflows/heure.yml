@@ -1,0 +1,90 @@
+# La tâche horaire de Simplexe II (Marcel Simplexe), sur le modèle de « Enregistrer l'heure » de Simplexe I.
+# Chaque heure : 1. collecter.py dépose dans donnees/ le fichier de l'heure UTC achevée (la collecte de Simplexe I : vent
+# en L1 daté de son arrivée, Kp, modifications de fr.wikipedia ; rattrapage sur 72 heures) ; 2. moteur.py fait tourner
+# le flot sur cette machine, en mesurant son temps de calcul, pour chaque heure jouée dont les données sont là (environ
+# 47 heures à l'avance) ; il écrit flot/ et, pour chaque heure où le flot bascule, le justificatif de la décision dans
+# justificatifs/ (que la page ne lit pas) ; donnees/, flot/ et justificatifs/ sont publiés sur main, donc par GitHub
+# Pages ; 3. enregistrer.py ajoute à l'archive (branche « archive ») la ligne de chaque heure jouée achevée, lue dans le
+# flot publié, avec le justificatif de chaque bascule. Rien n'est réécrit : une heure calculée et publiée ne l'est jamais
+# une seconde fois. L'historique git de main croît sans compactage automatique (voir le LISEZMOI, examen annuel).
+name: Heure
+
+on:
+  schedule:
+    - cron: "7 * * * *"        # hh:07 UTC : l'heure UTC précédente est close
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write               # pour réactiver les planifications (désactivées après 60 jours sans activité)
+
+concurrency:
+  group: heure                 # une seule à la fois : la suivante attend, aucune n'est annulée
+  cancel-in-progress: false
+
+jobs:
+  heure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Garder les planifications actives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in heure.yml journal.yml; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${w}/enable" || true; done
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: depot
+          fetch-depth: 30
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer gmpy2
+        run: pip install gmpy2==2.3.2
+
+      - name: Collecter
+        run: python3 depot/outils/collecter.py depot --depuis-heures 72
+
+      # Le moteur ne commence une heure jouée que s'il peut la finir, au plafond de calcul, dans les 100 minutes ; il
+      # s'arrête de lui-même avant la limite de la tâche. Près de la bascule, une heure jouée coûte environ 20 minutes :
+      # un lancement en fait au moins trois, de quoi rattraper au moins deux heures par heure après une interruption.
+      - name: Calculer le flot
+        run: python3 depot/outils/moteur.py depot --minutes 100
+
+      - name: Publier les données, le flot et les justificatifs
+        working-directory: depot
+        run: |
+          git config user.name "Marcel Simplexe"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add donnees flot
+          if [ -d justificatifs ]; then git add justificatifs; fi
+          if git diff --cached --quiet; then echo "aucune heure nouvelle"; exit 0; fi
+          git commit -q -m "Heure : $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i * 10)); git fetch --depth=30 origin main && git rebase origin/main; done
+          exit 1
+
+      - name: Ouvrir la branche d'archive
+        working-directory: depot
+        run: |
+          if git fetch --depth=1 origin archive; then
+            git worktree add -B archive ../archive FETCH_HEAD
+          else
+            git worktree add --orphan -b archive ../archive
+          fi
+
+      - name: Enregistrer
+        run: python3 depot/outils/enregistrer.py archive --depot depot
+
+      - name: Déposer dans l'archive
+        working-directory: archive
+        run: |
+          git config user.name "Marcel Simplexe"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "rien de nouveau"; exit 0; fi
+          git commit -q -m "Archive : $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push origin archive
